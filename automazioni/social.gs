@@ -8,7 +8,7 @@
  *
  * PRIMA CONFIGURAZIONE (una volta sola)
  * 1. Impostazioni progetto (ingranaggio a sinistra) → Proprietà script:
- *      IG_APP_ID, IG_APP_SECRET   → app Meta, prodotto "Instagram API con login di Instagram"
+ *      IG_APP_SECRET              → app Meta "NoKap HQ Social" → Impostazioni → Di base → Chiave segreta
  *      TT_CLIENT_KEY, TT_CLIENT_SECRET → app TikTok for Developers (Login Kit)
  *      YT_HANDLE                  → es. @nokap (solo se il canale non è di questo account)
  * 2. Esegui "indirizzoDiRitorno": copia l'indirizzo dal log e incollalo come
@@ -20,7 +20,9 @@
  * ===================================================================== */
 
 const SOCIAL = {
-  IG_GRAPH: 'https://graph.instagram.com/v23.0',
+  FB_GRAPH: 'https://graph.facebook.com/v23.0',
+  IG_APP_ID: '2367055174127068',          // app Meta "NoKap HQ Social"
+  IG_CONFIG_ID: '2591780834661667',       // configurazione "NoKap HQ Instagram" (accesso unificato)
   TT_API: 'https://open.tiktokapis.com/v2',
   MAX_POSTS: 60          // post per piattaforma salvati nel report (i più recenti)
 };
@@ -44,30 +46,29 @@ function setProp_(k, v) { PropertiesService.getScriptProperties().setProperty(k,
 
 /* ---------- collegamento account ---------- */
 function collegaInstagram() {
-  if (!prop_('IG_APP_ID') || !prop_('IG_APP_SECRET')) throw new Error('Mancano IG_APP_ID e IG_APP_SECRET nelle Proprietà script.');
+  if (!prop_('IG_APP_SECRET')) throw new Error('Manca IG_APP_SECRET nelle Proprietà script.');
   const state = ScriptApp.newStateToken().withMethod('igCallback_').withTimeout(3600).createToken();
-  const url = 'https://www.instagram.com/oauth/authorize?enable_fb_login=0&force_authentication=1'
-    + '&client_id=' + encodeURIComponent(prop_('IG_APP_ID'))
-    + '&redirect_uri=' + encodeURIComponent(redirectUri_())
-    + '&response_type=code&scope=' + encodeURIComponent('instagram_business_basic,instagram_business_manage_insights')
+  const url = 'https://www.facebook.com/v23.0/dialog/oauth?client_id=' + SOCIAL.IG_APP_ID + '&config_id=' + SOCIAL.IG_CONFIG_ID
+    + '&override_default_response_type=true&response_type=code&redirect_uri=' + encodeURIComponent(redirectUri_())
     + '&state=' + encodeURIComponent(state);
-  Logger.log('Apri questo link ed entra con Instagram di NoKap:\n' + url);
+  Logger.log('Apri questo link, entra e condividi l\'account Instagram @nokapmvmt:\n' + url);
 }
 function igCallback_(req) {
   try {
-    const code = String(req.parameter.code || '').replace(/#_$/, '');
-    if (!code) return page_('Instagram non collegato: ' + (req.parameter.error_description || 'nessun codice'));
-    const r1 = UrlFetchApp.fetch('https://api.instagram.com/oauth/access_token', { method: 'post', muteHttpExceptions: true,
-      payload: { client_id: prop_('IG_APP_ID'), client_secret: prop_('IG_APP_SECRET'), grant_type: 'authorization_code', redirect_uri: redirectUri_(), code: code } });
-    const j1 = JSON.parse(r1.getContentText());
-    if (!j1.access_token) return page_('Instagram non collegato: ' + r1.getContentText().slice(0, 300));
-    const r2 = UrlFetchApp.fetch('https://graph.instagram.com/access_token?grant_type=ig_exchange_token&client_secret='
-      + encodeURIComponent(prop_('IG_APP_SECRET')) + '&access_token=' + encodeURIComponent(j1.access_token), { muteHttpExceptions: true });
-    const j2 = JSON.parse(r2.getContentText());
-    if (!j2.access_token) return page_('Instagram: token lungo non ottenuto: ' + r2.getContentText().slice(0, 300));
-    setProp_('IG_TOKEN', j2.access_token); setProp_('IG_TOKEN_AT', Date.now());
-    const me = igGet_('/me', { fields: 'username' });
-    return page_('Instagram collegato: @' + (me && me.username || '?') + '. Puoi chiudere questa pagina.');
+    const code = String(req.parameter.code || '');
+    if (!code) return page_('Instagram non collegato: ' + (req.parameter.error_description || req.parameter.error || 'nessun codice'));
+    const r = UrlFetchApp.fetch(SOCIAL.FB_GRAPH + '/oauth/access_token?client_id=' + SOCIAL.IG_APP_ID + '&client_secret=' + encodeURIComponent(prop_('IG_APP_SECRET'))
+      + '&redirect_uri=' + encodeURIComponent(redirectUri_()) + '&code=' + encodeURIComponent(code), { muteHttpExceptions: true });
+    const j = JSON.parse(r.getContentText() || '{}');
+    if (!j.access_token) return page_('Instagram non collegato: ' + r.getContentText().slice(0, 300));
+    setProp_('IG_TOKEN', j.access_token);
+    const acc = igGet_('/me/assigned_instagram_accounts', {});
+    const list = acc.data || [];
+    if (!list.length) return page_('Accesso riuscito, ma nessun account Instagram condiviso. Rifai il collegamento e scegli @nokapmvmt.');
+    let pick = list[0];
+    list.forEach(x => { try { const u = igGet_('/' + x.id, { fields: 'username' }); x.username = u.username; if (/nokapmvmt/i.test(u.username || '')) pick = x; } catch (e) {} });
+    setProp_('IG_USER_ID', pick.id);
+    return page_('Instagram collegato: @' + (pick.username || pick.id) + '. Puoi chiudere questa pagina.');
   } catch (e) { return page_('Errore Instagram: ' + e.message); }
 }
 
@@ -118,7 +119,7 @@ function esportaSocial() {
   const vals = {};
   const tryIt = (name, fn) => { try { rep[name] = fn(); } catch (e) { rep.errors.push(name + ': ' + String(e.message || e).slice(0, 300)); } };
 
-  if (prop_('IG_TOKEN')) tryIt('instagram', () => instagram_(from, to));
+  if (prop_('IG_TOKEN') && prop_('IG_USER_ID')) tryIt('instagram', () => instagram_(from, to));
   if (prop_('TT_REFRESH')) tryIt('tiktok', () => tiktok_(from, to, prev && prev.tiktok));
   tryIt('youtube', () => youtube_(from, to, prev && prev.youtube));
 
@@ -168,41 +169,35 @@ function put_(o, k, v) { if (typeof v === 'number' && isFinite(v)) o[k] = v; }
 /* ---------- Instagram (account Creator/Business) ---------- */
 function igGet_(path, params) {
   const q = Object.keys(params || {}).map(k => k + '=' + encodeURIComponent(params[k])).join('&');
-  const r = UrlFetchApp.fetch(SOCIAL.IG_GRAPH + path + '?' + q + (q ? '&' : '') + 'access_token=' + encodeURIComponent(prop_('IG_TOKEN')), { muteHttpExceptions: true });
+  const r = UrlFetchApp.fetch(SOCIAL.FB_GRAPH + path + '?' + q + (q ? '&' : '') + 'access_token=' + encodeURIComponent(prop_('IG_TOKEN')), { muteHttpExceptions: true });
   const j = JSON.parse(r.getContentText() || '{}');
   if (j.error) throw new Error((j.error.message || 'errore') + ' [' + path + ']');
   return j;
 }
-function igRefresh_() {
-  if (Date.now() - Number(prop_('IG_TOKEN_AT') || 0) < 3 * 864e5) return;   // rinnova al massimo ogni 3 giorni
-  const r = UrlFetchApp.fetch('https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=' + encodeURIComponent(prop_('IG_TOKEN')), { muteHttpExceptions: true });
-  const j = JSON.parse(r.getContentText() || '{}');
-  if (j.access_token) { setProp_('IG_TOKEN', j.access_token); setProp_('IG_TOKEN_AT', Date.now()); }
-}
 function instagram_(from, to) {
-  igRefresh_();
-  const a = igGet_('/me', { fields: 'user_id,username,name,biography,website,followers_count,follows_count,media_count,profile_picture_url' });
+  const ME = '/' + prop_('IG_USER_ID');
+  const a = igGet_(ME, { fields: 'username,name,biography,website,followers_count,follows_count,media_count,profile_picture_url' });
   const since = Math.floor(from.getTime() / 1000), until = Math.floor(to.getTime() / 1000);
   const week = {};
   ['reach', 'views', 'accounts_engaged', 'total_interactions', 'likes', 'comments', 'shares', 'saves', 'replies', 'profile_links_taps', 'profile_views', 'website_clicks'].forEach(m => {
-    try { const j = igGet_('/me/insights', { metric: m, period: 'day', metric_type: 'total_value', since: since, until: until });
+    try { const j = igGet_(ME + '/insights', { metric: m, period: 'day', metric_type: 'total_value', since: since, until: until });
       const d = (j.data || [])[0]; if (d && d.total_value) week[m] = Number(d.total_value.value) || 0; } catch (e) {}
   });
-  try { const j = igGet_('/me/insights', { metric: 'follows_and_unfollows', period: 'day', metric_type: 'total_value', breakdown: 'follow_type', since: since, until: until });
+  try { const j = igGet_(ME + '/insights', { metric: 'follows_and_unfollows', period: 'day', metric_type: 'total_value', breakdown: 'follow_type', since: since, until: until });
     const res = (((j.data || [])[0] || {}).total_value || {}).breakdowns; const r0 = res && res[0] && res[0].results || [];
     r0.forEach(x => { const t = (x.dimension_values || [])[0]; if (t === 'FOLLOWER') week.follows = x.value; if (t === 'NON_FOLLOWER') week.unfollows = x.value; }); } catch (e) {}
   const audience = {};
   ['city', 'country', 'age', 'gender'].forEach(b => {
-    try { const j = igGet_('/me/insights', { metric: 'follower_demographics', period: 'lifetime', metric_type: 'total_value', breakdown: b, timeframe: 'this_month' });
+    try { const j = igGet_(ME + '/insights', { metric: 'follower_demographics', period: 'lifetime', metric_type: 'total_value', breakdown: b, timeframe: 'this_month' });
       const res = ((((j.data || [])[0] || {}).total_value || {}).breakdowns || [])[0];
       audience[b] = (res && res.results || []).map(x => ({ k: (x.dimension_values || []).join(' '), v: x.value })).sort((p, q) => q.v - p.v).slice(0, 10); } catch (e) {}
   });
   const posts = [];
-  let next = '/me/media', params = { fields: 'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,thumbnail_url,media_url', limit: 25 };
+  let next = ME + '/media', params = { fields: 'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,thumbnail_url,media_url', limit: 25 };
   while (next && posts.length < SOCIAL.MAX_POSTS) {
     const j = igGet_(next, params);
     (j.data || []).forEach(p => posts.push(p));
-    next = j.paging && j.paging.cursors && j.paging.next ? '/me/media' : '';
+    next = j.paging && j.paging.cursors && j.paging.next ? ME + '/media' : '';
     params = Object.assign({}, params, { after: j.paging && j.paging.cursors && j.paging.cursors.after });
   }
   const out = posts.slice(0, SOCIAL.MAX_POSTS).map(p => {
