@@ -486,6 +486,19 @@ body.partner .wordmark{opacity:.5}
 .mkin label{margin-bottom:8px}
 .mkin input{border:0;border-bottom:1px solid var(--ink);background:transparent;padding:5px 0;font-size:14px}
 .mktbl{border-collapse:collapse;width:100%;font-size:13px}
+.sogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.socard{border:1px solid var(--line);background:rgba(255,255,255,.6);padding:14px 16px}
+.socard h3{margin:0 0 10px;font-size:14px}
+.sostats{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.sostats span{display:flex;flex-direction:column;font-size:11.5px;color:var(--mute)}
+.sostats b{font-size:17px;color:var(--ink)}
+.soaud{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.soaud>div{display:flex;flex-direction:column;gap:3px}
+.sobar{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.sobar i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sotbl td:first-child{white-space:normal;min-width:260px}
+.sopost{display:flex;gap:10px;align-items:center}
+.sopost img{width:42px;height:42px;object-fit:cover;flex:none;background:var(--line)}
 .mktbl th,.mktbl td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .mktbl th{font-size:11px;color:var(--mute);font-weight:700}
 .mktbl th:first-child,.mktbl td:first-child{text-align:left;position:sticky;left:0;background:#F6F5F3}
@@ -602,7 +615,7 @@ const APPROVER='Gabriele Caponnetto';
 
 const S={tasks:[],links:[],refs:[],drafts:[],deadlines:[],uploads:[],drop:{},drive:{},
   loaded:{tasks:false,links:false,refs:false,drafts:false,deadlines:false,uploads:false,suppliers:false,mailtpl:false,outbox:false,refitems:false,pending:false,events:false,metrics:false,strategies:false,collabs:false,notes:false},
-  db:null,user:null,me:null,editingMember:null,reassigning:null,editingTask:null,editingCity:null,gedit:null,events:[],metrics:[],strategies:[],collabs:[],notes:[],ntF:'tutte',clsDraft:null,cbF:{tipo:'',owner:''},stF:{tipo:'',metodo:'',orizz:''},cal:{},mkScale:'settimana',gdraft:null,pending:[],globeMode:'italia',editingBrand:false,editingSupplier:null,editingTpl:null,scheduling:null,supCat:'all',supReg:'',supProd:'',schedProd:'',schedSel:new Set(),suppliers:[],mailtpl:[],outbox:[],refitems:[],brandkit:null,myCanBrand:false,email:'',myName:'',isAdmin:false,members:[],token:null,tokenAt:0,names:{},canWrite:true,
+  db:null,user:null,me:null,editingMember:null,reassigning:null,editingTask:null,editingCity:null,gedit:null,events:[],metrics:[],strategies:[],collabs:[],notes:[],ntF:'tutte',clsDraft:null,cbF:{tipo:'',owner:''},stF:{tipo:'',metodo:'',orizz:''},cal:{},mkScale:'settimana',gdraft:null,pending:[],globeMode:'italia',editingBrand:false,editingSupplier:null,editingTpl:null,scheduling:null,supCat:'all',supReg:'',supProd:'',schedProd:'',soWeek:'',soPlat:'tutte',soSort:'date',schedSel:new Set(),suppliers:[],mailtpl:[],outbox:[],refitems:[],brandkit:null,myCanBrand:false,email:'',myName:'',isAdmin:false,members:[],token:null,tokenAt:0,names:{},canWrite:true,
   taskFilter:'all',refFilter:'all',draftFilter:'attivi',editingLink:null,editingDraft:null,reviewing:null,openBody:{},confirmDel:null,busy:false};
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1045,10 +1058,22 @@ function evRow(e){const ck='ev:'+e.id,n=isDate(e.date)?daysTo(e.date):null,past=
     <span class="note">${past&&nums.length?nums.map(([l,v])=>`${l} <b style="color:var(--ink)">${fmtNum(v)}</b>`).join(' · '):past?'Numeri da segnare':n===0?'Oggi':n===1?'Domani':n!=null?'Tra '+n+' giorni':''}</span>
     <span class="who ${noOwner(e)?'warn':''}">${noOwner(e)?'Senza responsabile':esc(e.owner||'')}${helpersTxt(e)}</span>
     <span style="display:flex;gap:8px;justify-content:end">${S.canWrite?`<button class="linkish" data-act="gedit" data-col="events" data-id="${esc(e.id)}" type="button">${past&&!nums.length?'Segna i numeri':'Modifica'}</button><button class="x ${S.confirmDel===ck?'confirm':''}" data-act="delev" data-id="${esc(e.id)}" aria-label="Elimina evento">${S.confirmDel===ck?'Ok?':'×'}</button>`:''}</span></div>${gOpen('events',e.id)?gEditor('events',e):''}`}
+const SOPL=[['instagram','Instagram'],['tiktok','TikTok'],['youtube','YouTube']];
+function soReport(m){try{return JSON.parse(m.report||'{}')}catch(e){return {}}}
+function soAcc(k,r){const a=r.account||{},w=r.week||{};const rows={instagram:[['Follower',a.followers],['Seguiti',a.following],['Post',a.posts],['Copertura (sett.)',w.reach],['Visualizzazioni (sett.)',w.views],['Account raggiunti che interagiscono',w.accounts_engaged],['Interazioni (sett.)',w.total_interactions],['Like (sett.)',w.likes],['Commenti (sett.)',w.comments],['Condivisioni (sett.)',w.shares],['Salvataggi (sett.)',w.saves],['Visite profilo (sett.)',w.profile_views],['Tap sul link (sett.)',w.profile_links_taps],['Nuovi follower (sett.)',w.follows],['Unfollow (sett.)',w.unfollows]],
+  tiktok:[['Follower',a.followers],['Seguiti',a.following],['Like totali',a.likes],['Video',a.videos],['Visualizzazioni totali',a.totalViews],['Visualizzazioni (sett.)',w.views],['Nuovi follower (sett.)',w.followers],['Nuovi like (sett.)',w.likes],['Video pubblicati (sett.)',w.newVideos]],
+  youtube:[['Iscritti',a.subscribers],['Visualizzazioni totali',a.views],['Video',a.videos],['Visualizzazioni (sett.)',w.views],['Minuti visti (sett.)',w.minutes],['Durata media (s)',w.avg_view_s],['Like (sett.)',w.likes],['Commenti (sett.)',w.comments],['Condivisioni (sett.)',w.shares],['Nuovi iscritti (sett.)',w.subs_gained],['Iscritti persi (sett.)',w.subs_lost]]}[k]||[];
+  const aud=r.audience||{},al=Object.keys(aud).filter(x=>(aud[x]||[]).length);
+  const AL={city:'Città',country:'Paesi',age:'Età',gender:'Genere',age_gender:'Età e genere'};
+  return `<div class="socard"><h3>${esc(SOPL.find(x=>x[0]===k)[1])}${a.username||a.handle||a.name?` <small class="note">${esc(a.username?'@'+a.username:a.handle||a.name)}</small>`:''}</h3>
+    <div class="sostats">${rows.filter(([,v])=>typeof v==='number').map(([l,v])=>`<span><b>${fmtNum(v)}</b>${esc(l)}</span>`).join('')}</div>
+    ${al.length?`<div class="soaud">${al.map(x=>`<div><span class="note">${esc(AL[x]||x)}</span>${aud[x].slice(0,6).map(y=>`<span class="sobar"><i>${esc(y.k)}</i><b>${fmtNum(y.v)}${k==='youtube'?'%':''}</b></span>`).join('')}</div>`).join('')}</div>`:''}
+    ${w.note?`<p class="note">${esc(w.note)}</p>`:''}</div>`}
 function viewMarketing(){
   return `${head('Numeri','Marketing','Caricate i dati ogni settimana o ogni mese: i grafici si aggiornano da soli.')}
     <section><div class="mkbar"><div class="filters" role="tablist" style="margin:0">${[['settimana','Settimanale'],['mese','Mensile']].map(([k,l])=>`<button class="chip ${S.mkScale===k?'on':''}" data-act="mkscale" data-k="${k}" type="button">${l}</button>`).join('')}</div><span class="note" id="mk-range"></span></div>
       <div class="mkgrid" id="mkgrid"></div><div class="mktip" id="mktip" hidden></div></section>
+    <section><div class="sec-head"><h2>Social</h2><span class="note" id="so-when">Export automatico ogni lunedì alle 00:00 · Instagram, TikTok, YouTube</span></div><div id="sowrap"></div></section>
     <section><div class="sec-head"><h2>Filosofie e strategie</h2><span class="note">Come pensiamo il marketing di NoKap e cosa proviamo</span></div>
       <details class="addbox" id="st-add"><summary class="btn ghost">Condividi un'idea</summary>
       <form class="form" id="stform">
@@ -1453,6 +1478,21 @@ function fillExtra(r){
     const tb=$('mktable');if(tb&&!(tb.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))){const R2=[...D].reverse();
       tb.innerHTML=!R2.length?'<div class="empty">Nessun dato.</div>':`<table class="mktbl"><thead><tr><th>Periodo</th>${labs.map(l=>`<th>${esc(l)}</th>`).join('')}<th>Nota</th><th></th></tr></thead><tbody>${R2.map(m=>{const ck='mk:'+m.id;return `<tr><td><b>${esc(periodLabel(sc,m.period))}</b></td>${labs.map(l=>`<td>${typeof (m.values||{})[l]==='number'?fmtNum(m.values[l],l):'<span class="note">—</span>'}</td>`).join('')}<td style="text-align:left" class="note">${esc(m.note||'')}${m.byName?' · '+esc(m.byName):''}</td>
         <td>${S.canWrite?`<span style="display:inline-flex;gap:8px">${gBtn('metrics',m.id,'Modifica')}<button class="x ${S.confirmDel===ck?'confirm':''}" data-act="delmk" data-id="${esc(m.id)}" aria-label="Elimina periodo">${S.confirmDel===ck?'Ok?':'×'}</button></span>`:''}</td></tr>${gOpen('metrics',m.id)?`<tr><td colspan="${labs.length+3}" style="text-align:left;position:static">${gEditor('metrics',m)}</td></tr>`:''}`}).join('')}</tbody></table>`}}
+  if($('sowrap')){const W=S.metrics.filter(m=>m.scale==='social'&&m.period).sort((a,b)=>b.period.localeCompare(a.period));const el=$('sowrap');
+    if(!S.loaded.metrics)el.innerHTML='<div class="empty">Carico…</div>';
+    else if(!W.length)el.innerHTML='<div class="empty">Nessun export ancora. Il primo arriva il lunedì dopo il collegamento degli account.</div>';
+    else{const cur=W.find(m=>m.period===S.soWeek)||W[0],r=soReport(cur),pl=SOPL.filter(([k])=>r[k]);
+      const posts=pl.flatMap(([k,l])=>(r[k].posts||[]).map(p=>({...p,pl:l}))).filter(p=>S.soPlat==='tutte'||p.pl===S.soPlat);
+      const sk=S.soSort;posts.sort((a,b)=>sk==='date'?String(b.date).localeCompare(String(a.date)):((b[sk]||0)-(a[sk]||0)));
+      const cols=[['views','Visual.'],['reach','Copertura'],['likes','Like'],['comments','Commenti'],['shares','Condivisioni'],['saves','Salvataggi'],['total_interactions','Interazioni'],['avg_watch_s','Visione media (s)']].filter(([c])=>posts.some(p=>typeof p[c]==='number'));
+      const sel=$('so-when');if(sel)sel.textContent='Export automatico ogni lunedì alle 00:00 · aggiornato il '+new Date(r.at||cur.updatedAt||0).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+      el.innerHTML=`<div class="mkbar"><label class="note">Settimana <select class="osel" id="so-week">${W.map(m=>`<option value="${esc(m.period)}" ${m===cur?'selected':''}>${esc(periodLabel('settimana',m.period))}</option>`).join('')}</select></label></div>
+        ${(r.errors||[]).length?`<p class="note" style="color:var(--red)">Problemi in questo export: ${esc(r.errors.join(' · '))}</p>`:''}
+        <div class="sogrid">${pl.map(([k])=>soAcc(k,r[k])).join('')||'<div class="empty">Nessun account collegato in questo export.</div>'}</div>
+        <div class="sec-head" style="margin-top:26px"><h2 style="font-size:13px">Post e video</h2><span class="note">${posts.length}</span></div>
+        <div class="filters">${['tutte',...pl.map(x=>x[1])].map(k=>`<button class="chip ${S.soPlat===k?'on':''}" data-act="soplat" data-k="${esc(k)}" type="button">${k==='tutte'?'Tutti':esc(k)}</button>`).join('')}
+          <select class="osel" id="so-sort" aria-label="Ordina" style="margin-left:8px">${[['date','Più recenti'],...cols].map(([k,l])=>`<option value="${k}" ${S.soSort===k?'selected':''}>${k==='date'?l:'Per '+esc(l.toLowerCase())}</option>`).join('')}</select></div>
+        <div class="panel" style="overflow:auto">${posts.length?`<table class="mktbl sotbl"><thead><tr><th>Post</th><th>Data</th><th>Tipo</th>${cols.map(([,l])=>`<th>${esc(l)}</th>`).join('')}</tr></thead><tbody>${posts.map(p=>`<tr><td><span class="sopost">${okThumb(p.thumb)||/^https:/.test(p.thumb||'')?`<img src="${esc(p.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span><small class="note">${esc(p.pl)}</small><br>${safeUrl(p.url)?`<a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc((p.text||'Senza testo').slice(0,70))}</a>`:esc((p.text||'').slice(0,70))}</span></span></td><td>${p.date?new Date(p.date).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'2-digit'}):''}</td><td>${esc(p.type||'')}</td>${cols.map(([c])=>`<td>${typeof p[c]==='number'?fmtNum(p[c]):'<span class="note">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<div class="empty">Nessun post.</div>'}</div>`}}
   {const dl=$('nk-people2');if(dl){const html=peopleNames().map(n=>`<option value="${esc(n)}">`).join('');if(dl.dataset.h!==html){dl.dataset.h=html;dl.innerHTML=html}}}
   if($('globe')){startGlobe();const P=globePeople(),cities=new Set(P.map(m=>normCity(m.city)));const st=$('globe-stat');if(st)st.innerHTML=`<b>${cities.size}</b>città · ${P.length} ${P.length===1?'persona':'persone'}${S.pending.length?`<br><span style="color:var(--red)">${S.pending.length} ${S.pending.length===1?'posizione':'posizioni'} da coprire</span>`:''}`;
     const el=$('citylist');if(el&&!(el.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))){const mg=canManageTeam();
@@ -1808,6 +1848,8 @@ document.addEventListener('change',e=>{
   if(e.target.id==='st-fmetodo'){S.stF.metodo=e.target.value;fill()}
   if(e.target.id==='st-forizz'){S.stF.orizz=e.target.value;fill()}
   if(e.target.id==='supreg'){S.supReg=e.target.value;fill()}
+  if(e.target.id==='so-week'){S.soWeek=e.target.value;fill()}
+  if(e.target.id==='so-sort'){S.soSort=e.target.value;fill()}
   if(e.target.id==='supprod'){S.supProd=e.target.value;fill()}
   if(e.target.closest&&e.target.closest('.supchk')&&e.target.type==='checkbox'){e.target.checked?S.schedSel.add(e.target.value):S.schedSel.delete(e.target.value);const c=$('schcount');if(c)c.textContent=schCount()}
 });
@@ -1867,6 +1909,7 @@ document.addEventListener('click',e=>{
     if(col==='events'&&route()!=='eventi'){location.hash='#eventi';setTimeout(open,350)}else open();return}
   if(act==='delev'){conf('ev:'+id,()=>S.db.collection('events').doc(id).delete());return}
   if(act==='delmk'){conf('mk:'+id,()=>S.db.collection('metrics').doc(id).delete());return}
+  if(act==='soplat'){S.soPlat=b.dataset.k;fill();return}
   if(act==='mkscale'){S.mkScale=b.dataset.k;S.gedit=null;document.querySelectorAll('[data-act=mkscale]').forEach(x=>x.classList.toggle('on',x.dataset.k===S.mkScale));fill();return}
   if(act==='mktpl'){const csv='﻿data;'+MKDEF.join(';')+'\n'+ymd(new Date())+';'+MKDEF.map(()=>'').join(';')+'\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='nokap-dati-marketing.csv';document.body.appendChild(a);a.click();a.remove();return}
   if(act==='gmode'){S.globeMode=b.dataset.k;G.spin=S.globeMode==='mondo';const wrap=$('globe');if(wrap){globeTarget(wrap.clientWidth,wrap.clientHeight);if(S.globeMode==='mondo'){G.tLat=25}}document.querySelectorAll('[data-act=gmode]').forEach(x=>x.classList.toggle('on',x.dataset.k===S.globeMode));return}
