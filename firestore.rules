@@ -18,6 +18,9 @@ service cloud.firestore {
     function isPartnerCls() { return !isAdmin() && cls().get('partner', false) == true; }
     function partnerId() { return me().get('partnerId', ''); }
     function canApprove() { return isAdmin() || (isMember() && !isPartnerCls() && me().role == 'Approvatore'); }
+    // Sezioni nuove (Prodotti, Decisioni): finché la classe non è stata risalvata dal sito,
+    // chi vede Attività vede anche queste. Budget invece solo con la spunta (o classe A).
+    function inherits(area) { return isMember() && !isPartnerCls() && !cls().get('known', []).hasAny([area]) && cls().areas.hasAny(['attivita']); }
     function canBrand() { return isAdmin() || (can(['brand']) && me().get('canBrand', false) == true); }
 
     // Elenco del team: lo leggono tutti i membri, gli accessi li gestisce solo la classe A.
@@ -69,6 +72,13 @@ service cloud.firestore {
     // Marketing.
     match /metrics/{id} { allow read, write: if can(['marketing']); }
     match /strategies/{id} { allow read, write: if can(['marketing']); }
+
+    // Prodotti, budget, decisioni e riunioni.
+    match /products/{id} { allow read, write: if can(['prodotti', 'budget']) || inherits('prodotti'); }
+    match /budget/{id} { allow read, write: if can(['budget']); }
+    match /money/{id} { allow read, write: if can(['budget']); }
+    match /decisions/{id} { allow read, write: if can(['decisioni', 'home']) || inherits('decisioni'); }
+    match /meetings/{id} { allow read, write: if can(['decisioni']) || inherits('decisioni'); }
 
     // Le altre aree.
     match /tasks/{id} { allow read, write: if can(['attivita', 'scadenze', 'home']); }

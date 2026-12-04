@@ -502,6 +502,36 @@ body.partner .wordmark{opacity:.5}
 .mktbl th,.mktbl td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .mktbl th{font-size:11px;color:var(--mute);font-weight:700}
 .mktbl th:first-child,.mktbl td:first-child{text-align:left;position:sticky;left:0;background:#F6F5F3}
+/* ---- marketing per social ---- */
+.mktabs{display:flex;gap:6px 22px;flex-wrap:wrap;justify-content:center;margin:18px 0 0}
+.mktabs a{font-size:13px;font-weight:700;color:var(--mute);padding:4px 0;border-bottom:2px solid transparent}
+.mktabs a:hover{color:var(--ink)}
+.mktabs a.on{color:var(--ink);border-bottom-color:var(--ink)}
+.chline{display:flex;gap:6px 18px;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--mute)}
+.chline a{color:var(--ink);font-weight:700}
+.chline .miss{color:var(--red);font-weight:700}
+.stch{font-size:11px;font-weight:700;border:1px solid var(--line);padding:1px 6px}
+/* ---- prodotti · soldi · decisioni ---- */
+.prgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.prsteps{display:flex;gap:3px;margin:2px 0 10px}.prsteps i{flex:1;height:3px;background:var(--line)}.prsteps i.on{background:var(--red)}
+.stcard dd.warn,.stcard dd.late{color:var(--red);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.kpi{border:1px solid var(--line);background:rgba(255,255,255,.6);padding:14px 16px}
+.kpi h3{font-size:12px;font-weight:700;color:var(--mute);margin:0}.kpi .big{font-size:26px;font-weight:700;line-height:1.2;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi.warn .big{color:var(--red)}
+.mnrow{display:grid;grid-template-columns:70px minmax(200px,2fr) minmax(120px,1fr) minmax(120px,1fr) 110px auto;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);min-width:780px}
+.bgrow{display:grid;grid-template-columns:minmax(170px,1.6fr) 100px 100px 100px minmax(130px,1.2fr) auto;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);min-width:760px}
+.pprow{display:grid;grid-template-columns:minmax(160px,1.5fr) 120px 120px 120px;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);min-width:560px}
+.mnrow.head,.bgrow.head,.pprow.head{font-size:11px;font-weight:700;color:var(--mute);padding-top:10px;padding-bottom:10px}
+.amt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.amt.in{color:#2F6B3A}
+.bgbar{height:6px;background:var(--line);position:relative}.bgbar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}.bgbar.over i{background:var(--red)}
+.dcstat{font-size:11px;font-weight:700;border:1px solid var(--line);padding:1px 6px;margin-left:auto}.dcstat.s-aperta{border-color:var(--red);color:var(--red)}
+.mtq{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;border-top:1px solid var(--line);padding-top:10px;margin-top:8px;font-size:11.5px;font-weight:700;color:var(--mute)}
+.mtq label{display:flex;flex-direction:column;gap:4px}
+.mtq input,.mtq select{border:0;border-bottom:1px solid var(--ink);background:transparent;padding:5px 0;font-size:13px;min-width:0;color:var(--ink);font-weight:500}
+.mtlinks{font-size:13px;display:flex;flex-direction:column;gap:4px;margin:4px 0 8px}
+.hdecs{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.hdecs a{font-weight:700}.hdecs small{display:block;font-weight:500;color:var(--mute);font-size:12px}
 /* ---- editor ---- */
 .gedit{min-width:0;flex-wrap:wrap}
 .gedit textarea{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.7);padding:8px;font-size:14px;line-height:1.5;color:var(--ink);font-weight:500}
@@ -599,7 +629,7 @@ const STATUS={todo:'Da fare',doing:'In corso',done:'Fatto'};
 const NEXT={todo:'doing',doing:'done',done:'todo'};
 const OPEN=['Data di uscita di album e drop','Pezzi, quantità e prezzi','Budget per ads ed evento','Location del pop-up','Palette, font e hashtag','Chi copre social, grafica e video a Milano/Roma'];
 const LGROUPS=['Team','Archivio Drive','Social','Shop & dati','Altro'];
-const DKINDS=['Post','Carosello','Reel','Story','Caption','Comunicato','DM artista o brand','Flyer','Progetto','Altro'];
+const DKINDS=['Post','Carosello','Reel','Story','Caption','Video TikTok','Video YouTube','Short','Comunicato','DM artista o brand','Flyer','Progetto','Altro'];
 const DCHANNELS=['Instagram','TikTok','YouTube','Sito / shop','Stampa','Interno'];
 const DSTATUS={bozza:'Bozza',revisione:'In approvazione',modifiche:'Da rivedere',approvato:'Approvato',pubblicato:'Pubblicato'};
 const USES=['Social','Grafiche','Loghi','Shop','Stampa e merch','Eventi','Reference','Interno','Altro'];
@@ -610,13 +640,30 @@ function destUrl(u){const n=USE_NUM[u],key=n+' '+u;let m={};try{m=JSON.parse((S.
   const hit=L.find(l=>lo(l.label).includes(lo(key)))||L.find(l=>(l.group==='Archivio Drive')&&(lo(l.label).startsWith(n)||lo(l.label).includes(lo(u))));
   return hit?safeUrl(hit.url):''}
 const USE_NUM={'Social':'01','Grafiche':'02','Loghi':'03','Shop':'04','Stampa e merch':'05','Eventi':'06','Reference':'07','Interno':'08','Altro':'09'};
-const KIND_USE=k=>['Post','Carosello','Reel','Story','Caption'].includes(k)?'Social':k==='Flyer'?'Grafiche':['Comunicato','DM artista o brand'].includes(k)?'Interno':'Altro';
+const KIND_USE=k=>['Post','Carosello','Reel','Story','Caption','Video TikTok','Video YouTube','Short'].includes(k)?'Social':k==='Flyer'?'Grafiche':['Comunicato','DM artista o brand'].includes(k)?'Interno':'Altro';
 const APPROVER='Gabriele Caponnetto';
+/* Marketing diviso per social. "name" = canale delle bozze (DCHANNELS). "mk" = metriche del canale (si salvano insieme alle altre in Numeri). */
+const SOCIALS=[
+  {id:'instagram',name:'Instagram',link:'instagram',handle:'@nokapmvmt',kinds:['Post','Carosello','Reel','Story','Caption'],
+   mk:['Follower Instagram','Visualizzazioni Instagram','Interazioni Instagram','Post pubblicati Instagram'],
+   rhythm:['2 post o caroselli a settimana','2 reel a settimana','Stories quando c\'è qualcosa da dire','Si aumenta solo nelle settimane di drop'],
+   rules:['Account non professionale: lowkey, senza spammare','Contenuti con gli artisti come collab post','Si taggano sempre artista, fotografo o videomaker e luogo','Repost solo dei fan in cui il capo NoKap si riconosce, con tag','Commenti e DM: risposta entro 24 ore']},
+  {id:'youtube',name:'YouTube',link:'youtube',handle:'',tag:'Solo per i drop',kinds:['Video YouTube','Short'],
+   mk:['Iscritti YouTube','Visualizzazioni YouTube','Ore di visione YouTube','Video pubblicati YouTube'],
+   rhythm:['Solo per i drop','Video del drop e lookbook','Short tagliati dai video lunghi'],
+   rules:['Meglio poco e curato che tanto e poi silenzio','Nel titolo NoKap viene sempre per primo: NoKap × Artista – Titolo','In descrizione si citano artista, videomaker e luogo']},
+  {id:'tiktok',name:'TikTok',link:'tiktok',handle:'',tag:'Community prima del drop',kinds:['Video TikTok'],
+   mk:['Follower TikTok','Visualizzazioni TikTok','Interazioni TikTok','Video pubblicati TikTok'],
+   rhythm:['2 video a settimana, insieme ai reel','Prima del drop niente prodotti: video nello stile del movimento','Obiettivo: una piccola community che aspetta il drop'],
+   rules:['Mood: Chrome Hearts, PDF Channel, Supreme, Lil Yachty e quella scena','Suoni e musica: solo quelli consentiti dalla piattaforma','Commenti e DM: risposta entro 24 ore']}
+];
+const SOCIAL=Object.fromEntries(SOCIALS.map(c=>[c.id,c]));
+const chOfLabel=(c,l)=>lc(l).includes(lc(c.name));
 
 const S={tasks:[],links:[],refs:[],drafts:[],deadlines:[],uploads:[],drop:{},drive:{},
-  loaded:{tasks:false,links:false,refs:false,drafts:false,deadlines:false,uploads:false,suppliers:false,mailtpl:false,outbox:false,refitems:false,pending:false,events:false,metrics:false,strategies:false,collabs:false,notes:false},
-  db:null,user:null,me:null,editingMember:null,reassigning:null,editingTask:null,editingCity:null,gedit:null,events:[],metrics:[],strategies:[],collabs:[],notes:[],ntF:'tutte',clsDraft:null,cbF:{tipo:'',owner:''},stF:{tipo:'',metodo:'',orizz:''},cal:{},mkScale:'settimana',gdraft:null,pending:[],globeMode:'italia',editingBrand:false,editingSupplier:null,editingTpl:null,scheduling:null,supCat:'all',supReg:'',supProd:'',schedProd:'',soWeek:'',soPlat:'tutte',soSort:'date',schedSel:new Set(),suppliers:[],mailtpl:[],outbox:[],refitems:[],brandkit:null,myCanBrand:false,email:'',myName:'',isAdmin:false,members:[],token:null,tokenAt:0,names:{},canWrite:true,
-  taskFilter:'all',refFilter:'all',draftFilter:'attivi',editingLink:null,editingDraft:null,reviewing:null,openBody:{},confirmDel:null,busy:false};
+  loaded:{tasks:false,links:false,refs:false,drafts:false,deadlines:false,uploads:false,suppliers:false,mailtpl:false,outbox:false,refitems:false,pending:false,events:false,metrics:false,strategies:false,collabs:false,notes:false,products:false,budget:false,money:false,decisions:false,meetings:false},
+  db:null,user:null,me:null,editingMember:null,reassigning:null,editingTask:null,editingCity:null,gedit:null,events:[],metrics:[],strategies:[],products:[],budget:[],money:[],decisions:[],meetings:[],prF:'',mnF:'tutti',dcF:'Aperta',collabs:[],notes:[],ntF:'tutte',clsDraft:null,cbF:{tipo:'',owner:''},stF:{tipo:'',metodo:'',orizz:''},cal:{},mkScale:'settimana',gdraft:null,pending:[],globeMode:'italia',editingBrand:false,editingSupplier:null,editingTpl:null,scheduling:null,supCat:'all',supReg:'',supProd:'',schedProd:'',soWeek:'',soPlat:'tutte',soSort:'date',schedSel:new Set(),suppliers:[],mailtpl:[],outbox:[],refitems:[],brandkit:null,myCanBrand:false,email:'',myName:'',isAdmin:false,members:[],token:null,tokenAt:0,names:{},canWrite:true,
+  taskFilter:'all',refFilter:'all',draftFilter:'attivi',prefChannel:null,editingLink:null,editingDraft:null,reviewing:null,openBody:{},confirmDel:null,busy:false};
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>{try{const x=new URL(String(u||''));return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}};
@@ -631,10 +678,13 @@ const fmtLong=d=>isDate(d)?new Date(d+'T00:00:00').toLocaleDateString('it-IT',{w
 const nameOf=id=>id?(S.names[id]||'Qualcuno del team'):'';
 const CFG=window.NOKAP_CONFIG||{};
 const lc=s=>String(s||'').trim().toLowerCase();
-const SITE_AREAS=[['home','Home'],['attivita','Attività'],['scadenze','Scadenze'],['eventi','Eventi'],['marketing','Marketing'],['collab','Partnership'],['testi','Testi & editoria'],['file','Carica file'],['moodboard','Moodboard'],['link','Link utili'],['dove','Dove siamo'],['fornitori','Fornitori'],['brand','Brand kit']];
+const SITE_AREAS=[['home','Home'],['attivita','Attività'],['scadenze','Scadenze'],['decisioni','Decisioni'],['eventi','Eventi'],['marketing','Marketing'],['collab','Partnership'],['prodotti','Prodotti'],['testi','Testi & editoria'],['file','Carica file'],['moodboard','Moodboard'],['link','Link utili'],['dove','Dove siamo'],['fornitori','Fornitori'],['budget','Budget'],['brand','Brand kit']];
 const ALL_AREAS=SITE_AREAS.map(a=>a[0]);
-const DEFAULT_CLASSES={B:{name:'Team',areas:ALL_AREAS,partner:false,order:1},C:{name:'Partner',areas:['attivita','scadenze','eventi','collab','testi','file','moodboard','link','dove','brand'],partner:true,order:2},D:{name:'Collaboratore',areas:['attivita','scadenze','eventi','testi','file','moodboard','link','dove','brand'],partner:false,order:3}};
-const classes=()=>(S.levels&&S.levels.map&&Object.keys(S.levels.map).length)?S.levels.map:DEFAULT_CLASSES;
+const DEFAULT_CLASSES={B:{name:'Team',areas:ALL_AREAS.filter(a=>a!=='budget'),partner:false,order:1},C:{name:'Partner',areas:['attivita','scadenze','eventi','collab','testi','file','moodboard','link','dove','brand'],partner:true,order:2},D:{name:'Collaboratore',areas:['attivita','scadenze','eventi','testi','file','moodboard','link','dove','brand'],partner:false,order:3}};
+/* sezioni nuove: chi vedeva Attività vede anche Prodotti e Decisioni finché la classe non viene salvata di nuovo. Budget: solo classe A o chi ha la spunta. */
+const NEWAREA={prodotti:'attivita',decisioni:'attivita'};
+const classes=()=>{const raw=(S.levels&&S.levels.map&&Object.keys(S.levels.map).length)?S.levels.map:DEFAULT_CLASSES,out={};
+  Object.keys(raw).forEach(k=>{const c={...raw[k]},A=[...(c.areas||[])];if(!c.partner)Object.entries(NEWAREA).forEach(([a,from])=>{if(!(c.known||[]).includes(a)&&!A.includes(a)&&A.includes(from))A.push(a)});c.areas=A;out[k]=c});return out};
 const classIds=()=>Object.keys(classes()).sort((a,b)=>(classes()[a].order||99)-(classes()[b].order||99)||a.localeCompare(b));
 const classOf=id=>classes()[id]||classes().B||DEFAULT_CLASSES.B;
 const partnerClassId=()=>(classIds().find(k=>classes()[k].partner))||'C';
@@ -644,7 +694,7 @@ const effClass=()=>effLevel()==='A'?{name:'Gestione completa',areas:ALL_AREAS,pa
 const isPartnerView=()=>!!effClass().partner;
 const isFull=()=>!isPartnerView()&&(effLevel()==='A'||(effClass().areas||[]).includes('collab'));
 const canSee=(...ar)=>effLevel()==='A'||ar.some(x=>(effClass().areas||[]).includes(x));
-function allowed(r){if(r==='note')return true;if(effLevel()==='A')return true;if(r==='team')return false;const A=effClass().areas||[];if(r.startsWith('ref-'))return A.includes('moodboard');if(r.startsWith('area-'))return A.includes('home');return A.includes(r)}
+function allowed(r){if(r==='note')return true;if(effLevel()==='A')return true;if(r==='team')return false;const A=effClass().areas||[];if(r.startsWith('ref-'))return A.includes('moodboard');if(r.startsWith('area-'))return A.includes('home');if(r.startsWith('marketing-'))return A.includes('marketing');return A.includes(r)}
 const homeOf=()=>{if(allowed('home'))return 'home';if(isPartnerView()&&allowed('collab'))return 'collab';return (SITE_AREAS.find(([k])=>allowed(k))||['note'])[0]};
 const myPartnerId=()=>S.preview?S.preview.partnerId:(isPartnerView()?S.myPartnerId:'');
 const myPartner=()=>S.collabs.find(c=>c.id===myPartnerId());
@@ -696,8 +746,13 @@ const GSPEC={
   uploads:u=>[{k:'note',l:'Nota',t:'text',v:u.note,w:3}],
   notes:n=>[{k:'title',l:'Titolo',t:'text',v:n.title,w:2},{k:'vis',l:'Chi la vede',t:'select',o:NVIS.filter(v=>v[0]!=='team'||!isPartnerView()),v:n.vis||'io'},{k:'body',l:'Nota',t:'textarea',v:n.body,w:3}],
   collabs:c=>[{k:'name',l:'Con chi',t:'text',v:c.name,w:2},{k:'tipo',l:'Tipo',t:'select',o:CTIPI.map(x=>[x,x]),v:c.tipo},{k:'title',l:'Titolo della collab',t:'text',v:c.title,w:2},{k:'stage',l:'Fase',t:'select',o:[...CSTAGES,...COFF].map(x=>[x,x]),v:c.stage||'Idea'},{k:'prio',l:'Priorità',t:'select',o:CPRIO.map(x=>[x,x]),v:c.prio||'Media'},{k:'owner',l:'Chi la segue',t:'owner',v:ownerVal(c)},{k:'idea',l:"L'idea",t:'textarea',v:c.idea,w:3},{k:'offer',l:'Cosa offriamo',t:'text',v:c.offer,w:3},{k:'ask',l:'Cosa chiediamo',t:'text',v:c.ask,w:3},{k:'city',l:'Città',t:'city',v:c.city},{k:'link',l:'Profilo o link',t:'url',v:c.link,w:2},{k:'contact',l:'Contatto',t:'text',v:c.contact,w:2},{k:'when',l:'Quando',t:'text',v:c.when},{k:'durata',l:'Durata',t:'select',o:CDUR.map(x=>[x,x]),v:c.durata||'Breve periodo'},{k:'logo',l:'Logo del partner',t:'logo',v:c.logo},...(S.isAdmin?[{k:'emails',l:'Account partner (email Google, separate da virgola)',t:'emails',v:(c.emails||[]).join(', '),w:3}]:[])],
-  strategies:s=>[{k:'title',l:'Titolo',t:'text',v:s.title,w:3},{k:'tipo',l:'Tipologia',t:'select',o:STIPI.map(x=>[x,x]),v:s.tipo},{k:'metodo',l:'Metodologia',t:'metodo',v:s.metodo},{k:'orizz',l:'Orizzonte',t:'select',o:SORIZZ.map(x=>[x,x]),v:s.orizz},{k:'status',l:'Stato',t:'select',o:SSTATI.map(x=>[x,x]),v:s.status||'Proposta'},{k:'desc',l:"L'idea",t:'textarea',v:s.desc,w:3},{k:'goal',l:'Obiettivo',t:'text',v:s.goal,w:3},{k:'measure',l:'Come la misuriamo',t:'text',v:s.measure,w:3}],
+  strategies:s=>[{k:'title',l:'Titolo',t:'text',v:s.title,w:3},{k:'tipo',l:'Tipologia',t:'select',o:STIPI.map(x=>[x,x]),v:s.tipo},{k:'metodo',l:'Metodologia',t:'metodo',v:s.metodo},{k:'channel',l:'Canale',t:'select',o:[['','Tutti i canali'],...SOCIALS.map(c=>[c.name,c.name])],v:s.channel||''},{k:'orizz',l:'Orizzonte',t:'select',o:SORIZZ.map(x=>[x,x]),v:s.orizz},{k:'status',l:'Stato',t:'select',o:SSTATI.map(x=>[x,x]),v:s.status||'Proposta'},{k:'desc',l:"L'idea",t:'textarea',v:s.desc,w:3},{k:'goal',l:'Obiettivo',t:'text',v:s.goal,w:3},{k:'measure',l:'Come la misuriamo',t:'text',v:s.measure,w:3}],
   events:e=>[{k:'title',l:'Evento',t:'text',v:e.title,w:2},{k:'kind',l:'Tipo',t:'select',o:EKINDS.map(x=>[x,x]),v:e.kind},{k:'status',l:'Stato',t:'select',o:ESTATUS.map(x=>[x,x]),v:e.status||'Idea'},{k:'date',l:'Data',t:'date',v:e.date,req:1},{k:'time',l:'Ora',t:'time',v:e.time},{k:'city',l:'Città',t:'city',v:e.city},{k:'place',l:'Posto',t:'text',v:e.place},{k:'owner',l:'Responsabile',t:'owner',v:ownerVal(e)},{k:'helpers',l:'Con',t:'helpers',v:(e.helpers||[]).map(h=>h.email)},{k:'link',l:'Link',t:'url',v:e.link,w:2},{k:'attendance',l:'Presenze',t:'number',v:e.attendance},{k:'contacts',l:'Contatti raccolti',t:'number',v:e.contacts},{k:'sold',l:'Pezzi venduti',t:'number',v:e.sold},{k:'note',l:'Note',t:'textarea',v:e.note,w:3}],
+  products:p=>[{k:'name',l:'Nome',t:'text',v:p.name,w:2},{k:'code',l:'Codice',t:'text',v:p.code},{k:'stage',l:'Fase',t:'select',o:[...PSTAGES,...POFF].map(x=>[x,x]),v:p.stage||'Idea'},{k:'use',l:'Uso',t:'select',o:PUSES.map(x=>[x,x]),v:p.use||'Da decidere'},{k:'owner',l:'Chi lo segue',t:'owner',v:ownerVal(p)},{k:'supplier',l:'Fornitore',t:'list',list:'nk-sups',v:p.supplier},{k:'techpack',l:'Tech pack (link)',t:'url',v:p.techpack,w:2},{k:'colors',l:'Colori',t:'text',v:p.colors},{k:'sizes',l:'Taglie',t:'text',v:p.sizes},{k:'qty',l:'Quantità',t:'number',v:p.qty},{k:'unitCost',l:'Costo al pezzo €',t:'number',v:p.unitCost},{k:'price',l:'Prezzo €',t:'number',v:p.price},{k:'sampleDate',l:'Campione entro',t:'date',v:p.sampleDate},{k:'readyDate',l:'Pronto entro',t:'date',v:p.readyDate},{k:'note',l:'Note',t:'textarea',v:p.note,w:3}],
+  budget:b=>[{k:'name',l:'Voce',t:'list',list:'nk-mcats',v:b.name,w:2},{k:'amount',l:'Previsto €',t:'number',v:b.amount},{k:'note',l:'Nota',t:'text',v:b.note,w:3}],
+  money:m=>[{k:'type',l:'Tipo',t:'select',o:[['uscita','Uscita'],['entrata','Entrata']],v:m.type||'uscita'},{k:'date',l:'Data',t:'date',v:m.date,req:1},{k:'desc',l:'Cosa',t:'text',v:m.desc,w:2},{k:'amount',l:'Importo €',t:'number',v:m.amount},{k:'category',l:'Voce',t:'select',o:mnCats().map(x=>[x,x]),v:m.category},{k:'who',l:'Chi ha pagato o versato',t:'person',v:m.who},{k:'status',l:'Stato (uscite)',t:'select',o:MSTAT.map(x=>[x,x]),v:m.status||'Pagata dalla cassa'},{k:'product',l:'Prodotto',t:'list',list:'nk-prods',v:m.product},{k:'receipt',l:'Ricevuta (link)',t:'url',v:m.receipt,w:2},{k:'note',l:'Nota',t:'text',v:m.note,w:3}],
+  decisions:d=>[{k:'title',l:'Cosa decidere',t:'text',v:d.title,w:3},{k:'status',l:'Stato',t:'select',o:DCSTATI.map(x=>[x,x]),v:d.status||'Aperta'},{k:'owner',l:'Chi decide',t:'owner',v:ownerVal(d)},{k:'dueDate',l:'Entro il',t:'date',v:d.dueDate},{k:'context',l:'Contesto e opzioni',t:'textarea',v:d.context,w:3},{k:'outcome',l:'Cosa si è deciso',t:'textarea',v:d.outcome,w:3}],
+  meetings:m=>[{k:'title',l:'Riunione',t:'text',v:m.title,w:2},{k:'date',l:'Data',t:'date',v:m.date,req:1},{k:'time',l:'Ora',t:'time',v:m.time},{k:'place',l:'Dove',t:'loc',v:m.place},{k:'helpers',l:'Chi c\'è',t:'helpers',v:(m.helpers||[]).map(h=>h.email)},{k:'agenda',l:'Ordine del giorno',t:'textarea',v:m.agenda,w:3},{k:'notes',l:'Appunti',t:'textarea',v:m.notes,w:3}],
   metrics:m=>[...Object.keys(m.values||{}).sort(mkSort).map(k=>({k:'v:'+k,l:k,t:'number',v:m.values[k]})),{k:'note',l:'Nota',t:'text',v:m.note,w:3}]
 };
 function gField(f){const k=f.k,d=S.gdraft&&k in S.gdraft?S.gdraft[k]:f.v,v=d==null?'':d,id='ge-'+k.replace(/[^a-zA-Z0-9_-]/g,c=>'_'+c.charCodeAt(0)),st=f.w?`style="flex:${f.w} 1 ${f.w*180}px"`:'';
@@ -716,6 +771,7 @@ function gField(f){const k=f.k,d=S.gdraft&&k in S.gdraft?S.gdraft[k]:f.v,v=d==nu
   else if(f.t==='emails')inp=`<input id="${id}" data-gf="${k}" maxlength="400" value="${esc(v)}" placeholder="nome@gmail.com, altro@gmail.com">`;
   else if(f.t==='metodo')inp=`<input id="${id}" data-gf="${k}" list="nk-metodi" maxlength="60" value="${esc(v)}">`;
   else if(f.t==='city')inp=`<input id="${id}" data-gf="${k}" list="nk-cities" maxlength="60" value="${esc(v)}">`;
+  else if(f.t==='list')inp=`<input id="${id}" data-gf="${k}" list="${f.list}" maxlength="100" value="${esc(v)}" placeholder="Scegli o scrivi">`;
   else if(f.t==='person')inp=`<input id="${id}" data-gf="${k}" list="nk-people" maxlength="60" value="${esc(v)}" placeholder="Scegli o scrivi un nome">`;
   else inp=`<input id="${id}" data-gf="${k}" type="${f.t==='url'?'url':f.t==='email'?'email':'text'}" maxlength="${f.t==='url'?500:200}" value="${esc(v)}">`;
   return `<label for="${id}" ${st}>${esc(f.l)}${inp}</label>`}
@@ -762,15 +818,19 @@ function buildMenu(){
     ${it('home','Home')}
     ${it('attivita','Attività',S.tasks.filter(t=>t.status!=='done'&&mine(t)).length?S.tasks.filter(t=>t.status!=='done'&&mine(t)).length+' tue':'')}
     ${it('scadenze','Scadenze')}
+    ${it('decisioni','Decisioni',(()=>{const n=S.decisions.filter(d=>(d.status||'Aperta')==='Aperta').length;return n?n+(n===1?' aperta':' aperte'):''})())}
     ${it('eventi','Eventi',(()=>{const n=S.events.filter(e=>isDate(e.date)&&daysTo(e.date)>=0&&e.status!=='Annullato').length;return n?n+(n===1?' in arrivo':' in arrivo'):''})())}
     ${it('marketing','Marketing')}
+    ${allowed('marketing')?`<li><ul class="sub">${SOCIALS.map(c=>{const n=S.drafts.filter(d=>d.channel===c.name&&d.status!=='pubblicato').length;return `<li><a href="#marketing-${c.id}" class="${r==='marketing-'+c.id?'on':''}">${esc(c.name)}<small>${esc(c.handle||c.tag||'')}${S.loaded.drafts?' · '+n+' in lavorazione':''}</small></a></li>`}).join('')}</ul></li>`:''}
     ${it('collab','Partnership',(()=>{const n=S.collabs.filter(c=>c.stage==='In trattativa').length;return n?n+' in trattativa':''})())}
+    ${it('prodotti','Prodotti',(()=>{const n=S.products.filter(p=>!POFF.includes(p.stage)&&p.stage!=='In vendita').length;return n?n+' in lavorazione':''})())}
     ${it('testi','Testi & editoria',inRev?inRev+' da approvare':'')}
     ${it('file','Carica file')}
     ${it('moodboard','Moodboard')}
     ${it('link','Link utili')}
     ${it('dove','Dove siamo',(()=>{const n=new Set(S.members.filter(m=>m.city).map(m=>lc(m.city))).size;return n?n+(n>1?' città':' città'):''})())}
     ${it('fornitori','Fornitori',S.outbox.filter(o=>o.status==='programmata').length?S.outbox.filter(o=>o.status==='programmata').length+' email programmate':'')}
+    ${it('budget','Budget',(()=>{const n=S.money.filter(m=>m.type==='uscita'&&m.status==='Da rimborsare').length;return n?n+' da rimborsare':''})())}
     ${it('brand','Brand kit')}
     ${S.isAdmin&&!S.preview?it('team','Team e accessi'):''}${S.preview?`<li><a href="#collab" data-act="endpreview">Esci dall'anteprima partner</a></li>`:''}
     <li><a href="#home" data-act="logout">Esci<small style="color:var(--mute)">${esc(S.email)}</small></a></li>
@@ -823,8 +883,8 @@ function viewHome(){
       <div class="panel" id="hometasks"></div>
     </section>
     <section>
-      <div class="sec-head" style="justify-content:center"><h2>Decisioni aperte</h2></div>
-      <div class="decs">${OPEN.map(d=>`<span>${esc(d)}</span>`).join('')}</div>
+      <div class="sec-head" style="justify-content:center"><h2>Decisioni aperte</h2>${allowed('decisioni')?'<a href="#decisioni">Apri Decisioni</a>':''}</div>
+      <div id="homedecs"><div class="decs">${OPEN.map(d=>`<span>${esc(d)}</span>`).join('')}</div></div>
     </section>`;
 }
 function taskForm(prefArea){
@@ -860,11 +920,12 @@ function viewDeadlines(){
     <div class="panel" id="alldl" style="margin-top:30px"></div></section>`;
 }
 function viewTexts(){
+  const pc=SOCIALS.find(c=>c.name===S.prefChannel);S.prefChannel=null;
   return `${head('Bozze · approvazione · pubblicazione','Testi & editoria',`Carica qui bozze di post, caption, comunicati e progetti. Quando una bozza è pronta, inviala in approvazione: annunci e campagne li approva ${APPROVER}.`)}
     <section><form class="form" id="draftform">
       <label class="wide" for="dr-title">Titolo<input id="dr-title" required maxlength="120" placeholder="Es. Annuncio drop – carosello 1"></label>
-      <label for="dr-kind">Tipo<select id="dr-kind">${DKINDS.map(k=>`<option>${k}</option>`).join('')}</select></label>
-      <label for="dr-channel">Canale<select id="dr-channel">${DCHANNELS.map(k=>`<option>${k}</option>`).join('')}</select></label>
+      <label for="dr-kind">Tipo<select id="dr-kind">${(pc?[...pc.kinds,...DKINDS.filter(k=>!pc.kinds.includes(k))]:DKINDS).map(k=>`<option>${k}</option>`).join('')}</select></label>
+      <label for="dr-channel">Canale<select id="dr-channel">${DCHANNELS.map(k=>`<option ${pc&&pc.name===k?'selected':''}>${k}</option>`).join('')}</select></label>
       <label for="dr-area">Area<select id="dr-area">${areaOpts('cont')}</select></label>
       <label for="dr-author">Chi l'ha scritta<select id="dr-author">${teamOpts()}</select></label>
       <label for="dr-date">Uscita prevista<input id="dr-date" type="date"></label>
@@ -1069,24 +1130,223 @@ function soAcc(k,r){const a=r.account||{},w=r.week||{};const rows={instagram:[['
     <div class="sostats">${rows.filter(([,v])=>typeof v==='number').map(([l,v])=>`<span><b>${fmtNum(v)}</b>${esc(l)}</span>`).join('')}</div>
     ${al.length?`<div class="soaud">${al.map(x=>`<div><span class="note">${esc(AL[x]||x)}</span>${aud[x].slice(0,6).map(y=>`<span class="sobar"><i>${esc(y.k)}</i><b>${fmtNum(y.v)}${k==='youtube'?'%':''}</b></span>`).join('')}</div>`).join('')}</div>`:''}
     ${w.note?`<p class="note">${esc(w.note)}</p>`:''}</div>`}
-function viewMarketing(){
-  return `${head('Numeri','Marketing','Caricate i dati ogni settimana o ogni mese: i grafici si aggiornano da soli.')}
-    <section><div class="mkbar"><div class="filters" role="tablist" style="margin:0">${[['settimana','Settimanale'],['mese','Mensile']].map(([k,l])=>`<button class="chip ${S.mkScale===k?'on':''}" data-act="mkscale" data-k="${k}" type="button">${l}</button>`).join('')}</div><span class="note" id="mk-range"></span></div>
-      <div class="mkgrid" id="mkgrid"></div><div class="mktip" id="mktip" hidden></div></section>
-    <section><div class="sec-head"><h2>Social</h2><span class="note" id="so-when">Export automatico ogni lunedì alle 00:00 · Instagram, TikTok, YouTube</span></div><div id="sowrap"></div></section>
-    <section><div class="sec-head"><h2>Filosofie e strategie</h2><span class="note">Come pensiamo il marketing di NoKap e cosa proviamo</span></div>
-      <details class="addbox" id="st-add"><summary class="btn ghost">Condividi un'idea</summary>
+function mkTabs(r){return `<nav class="mktabs" aria-label="Marketing per canale">${[['marketing','Panoramica'],...SOCIALS.map(c=>['marketing-'+c.id,c.name])].map(([h,l])=>`<a href="#${h}" class="${r===h?'on':''}">${esc(l)}</a>`).join('')}</nav>`}
+function stForm(ch){
+  return `<details class="addbox" id="st-add"><summary class="btn ghost">${ch?'Condividi un\'idea per '+esc(ch.name):'Condividi un\'idea'}</summary>
       <form class="form" id="stform">
         <label class="wide" for="st-title">Titolo<input id="st-title" required maxlength="120" placeholder="Es. Poco online, tanto per strada"></label>
         <label for="st-tipo">Tipologia<select id="st-tipo">${optsOf(STIPI,'Strategia')}</select></label>
-        <label for="st-metodo">Metodologia<input id="st-metodo" list="nk-metodi" maxlength="60" placeholder="Scegli o scrivi"></label>
+        <label for="st-metodo">Metodologia<input id="st-metodo" list="nk-metodi" maxlength="60" placeholder="Scegli o scrivi" value="${ch?'Contenuti social':''}"></label>
+        <label for="st-channel">Canale<select id="st-channel"><option value="">Tutti i canali</option>${SOCIALS.map(c=>`<option ${ch&&ch.id===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
         <label for="st-orizz">Orizzonte<select id="st-orizz">${optsOf(SORIZZ,'Breve termine')}</select></label>
         <label class="full" for="st-desc">L'idea<textarea id="st-desc" rows="4" maxlength="4000" placeholder="Cosa pensiamo e perché. Scrivila come la spiegheresti al team."></textarea></label>
         <label class="wide" for="st-goal">Obiettivo<input id="st-goal" maxlength="200" placeholder="Es. 100 iscritti alla lista prima del drop"></label>
         <label class="wide" for="st-measure">Come la misuriamo<input id="st-measure" maxlength="200" placeholder="Es. scansioni QR per lotto, presenze agli eventi"></label>
         <label for="st-status">Stato<select id="st-status">${optsOf(SSTATI,'Proposta')}</select></label>
         <button class="btn" type="submit" id="st-btn">Condividi</button></form></details>
-      <datalist id="nk-metodi">${SMETODI.map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
+      <datalist id="nk-metodi">${SMETODI.map(m=>`<option value="${esc(m)}">`).join('')}</datalist>`}
+function viewSocial(id){
+  const c=SOCIAL[id];if(!c)return viewMarketing();
+  return `<div class="pagehead"><div class="lab"><a href="#marketing">Marketing</a></div><h1>${esc(c.name)}</h1><div class="chline" id="chline"></div>${mkTabs('marketing-'+c.id)}</div><div id="netnote" class="status-note"></div>
+    <section class="grid2">
+      <div class="box"><h3>Ritmo</h3><ul>${c.rhythm.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+      <div class="box"><h3>Regole del canale</h3><ul>${c.rules.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></section>
+    <section><div class="sec-head"><h2>Numeri ${esc(c.name)}</h2><div class="filters" style="margin:0">${[['settimana','Settimanale'],['mese','Mensile']].map(([k,l])=>`<button class="chip ${S.mkScale===k?'on':''}" data-act="mkscale" data-k="${k}" type="button">${l}</button>`).join('')}</div></div>
+      <div id="chexport" style="margin-bottom:18px"></div>
+      <div class="mkgrid" id="chmkgrid"></div><div class="mktip" id="mktip" hidden></div>
+      <details class="addbox" style="margin-top:18px"><summary class="btn ghost">Inserisci i numeri di ${esc(c.name)}</summary>
+      <form class="box bform" id="chmkform" data-ch="${esc(c.id)}">
+        <label for="chmk-date">Un giorno qualsiasi del periodo (${S.mkScale==='mese'?'mese':'settimana'}, cambia sopra)<input type="date" id="chmk-date" value="${ymd(new Date())}"></label>
+        <div class="mkin">${c.mk.map((m,i)=>`<label for="chmk-v${i}">${esc(m)}<input type="text" inputmode="decimal" id="chmk-v${i}" data-chmk="${esc(m)}" placeholder="—"></label>`).join('')}</div>
+        <button class="btn" type="submit">Salva</button>
+        <p class="note">Finiscono anche nella Panoramica, insieme agli altri numeri del marketing.</p></form></details></section>
+    <section><div class="sec-head"><h2>Uscite ${esc(c.name)}</h2>${allowed('testi')?`<button class="linkish dark" data-act="chnew" data-k="${esc(c.name)}" type="button">+ Nuova bozza per ${esc(c.name)}</button>`:''}</div>
+      <div id="chcal"></div></section>
+    <section><div class="sec-head"><h2>Contenuti in lavorazione</h2><a href="#testi">Apri Testi & editoria</a></div>
+      <div class="drafts" id="chdrafts"></div></section>
+    <section><div class="sec-head"><h2>Strategie per ${esc(c.name)}</h2><span class="note">Le idee del marketing con canale ${esc(c.name)}</span></div>
+      ${stForm(c)}<div class="stboard" id="chstrat" style="margin-top:14px"></div></section>`}
+/* ===================== PRODOTTI ===================== */
+const PSTAGES=['Idea','Design','Tech pack','Campionatura','Produzione','Pronto','In vendita'];
+const POFF=['In pausa','Scartato'];
+const PUSES=['Da vendere','Solo staff','Gadget o regalo','Da decidere'];
+const PSEED=[
+  {name:'Balaclava',code:'NK-BAL-01',stage:'Tech pack',use:'Solo staff',sizes:'Taglia unica 55–60 cm',colors:'Da decidere',note:"Cappuccio effetto beanie + parte bassa viso/collo con giunto interno, tessuto liscio fuori (reference Arc'teryx Rho). Logo piccolo stampato sotto l'occhio destro, niente etichette. Fornitori: meglio Europa/Italia, ok Cina e Vietnam solo fabbriche serie e verificate."},
+  {name:'Polo',code:'',stage:'Idea',use:'Solo staff',note:"Moderna, un po' croppata, con la grafica del team. Prima solo per lo staff: se piace, si vende."},
+  {name:'Kit da fumo',code:'',stage:'Design',use:'Da decidere',note:"Oggetto decorativo da casa: grinder, posacenere, vassoio, portasigaretta e barattolo in alluminio con grafica, dentro un case premium color alluminio."}
+];
+const fmtEur=n=>n==null||n===''||isNaN(n)?'—':'€ '+Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pMargin=p=>typeof p.price==='number'&&typeof p.unitCost==='number'?p.price-p.unitCost:null;
+const keepFocus=el=>el&&el.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+function viewProducts(){
+  return `${head('Dal disegno al pezzo finito','Prodotti','Una scheda per ogni capo o oggetto: a che punto è, tech pack, fornitore, costi e prezzo.')}
+    <section><details class="addbox" id="pr-add"><summary class="btn ghost">Nuovo prodotto</summary>
+      <form class="form" id="prform">
+        <label class="wide" for="pr-name">Nome<input id="pr-name" required maxlength="80" placeholder="Es. Balaclava"></label>
+        <label for="pr-code">Codice<input id="pr-code" maxlength="30" placeholder="Es. NK-BAL-01"></label>
+        <label for="pr-stage">Fase<select id="pr-stage">${optsOf([...PSTAGES,...POFF],'Idea')}</select></label>
+        <label for="pr-use">Uso<select id="pr-use">${optsOf(PUSES,'Da decidere')}</select></label>
+        <label for="pr-owner">Chi lo segue<select id="pr-owner">${teamOpts()}</select></label>
+        <label for="pr-sup">Fornitore<input id="pr-sup" list="nk-sups" maxlength="100" placeholder="Scegli o scrivi"></label>
+        <label class="wide" for="pr-tp">Tech pack (link Drive)<input id="pr-tp" type="url" placeholder="https://drive.google.com/…"></label>
+        <label for="pr-qty">Quantità<input id="pr-qty" type="number" min="0" step="1"></label>
+        <label for="pr-cost">Costo al pezzo €<input id="pr-cost" inputmode="decimal" placeholder="Es. 12,50"></label>
+        <label for="pr-price">Prezzo €<input id="pr-price" inputmode="decimal" placeholder="Es. 45"></label>
+        <label class="full" for="pr-note">Note<input id="pr-note" maxlength="600" placeholder="Materiali, colori, taglie, cosa manca"></label>
+        <button class="btn" type="submit">Aggiungi prodotto</button></form></details>
+      <datalist id="nk-sups"></datalist>
+      <div class="filters" id="prfilters"></div>
+      <div id="prlist"></div></section>
+    <section id="proffwrap" hidden><div class="sec-head"><h2>In pausa o scartati</h2></div><div class="prgrid" id="proff"></div></section>`}
+function prCard(p){const ck='products:'+p.id,m=pMargin(p),i=PSTAGES.indexOf(p.stage||'Idea'),tp=safeUrl(p.techpack),sup=S.suppliers.find(s=>lc(s.name)===lc(p.supplier));
+  const dates=[['Campione',p.sampleDate],['Pronto',p.readyDate]].filter(([,d])=>isDate(d));
+  const nt=S.tasks.filter(t=>t.status!=='done'&&lc(t.title).includes(lc(p.name))).length;
+  return `<article class="stcard"><div class="sttop"><span class="sttipo">${esc(p.stage||'Idea')}</span>${p.code?`<span class="note">${esc(p.code)}</span>`:''}<span class="stch">${esc(p.use||'Da decidere')}</span></div>
+    <h3>${esc(p.name)}</h3>
+    <div class="prsteps" title="${esc(p.stage||'Idea')}">${PSTAGES.map((x,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
+    ${p.note?`<p class="stdesc">${esc(p.note)}</p>`:''}
+    <dl><dt>Chi lo segue</dt><dd class="${noOwner(p)?'warn':''}">${noOwner(p)?'Senza responsabile':esc(p.owner)}</dd>
+      <dt>Fornitore</dt><dd>${p.supplier?(sup&&allowed('fornitori')?`<a class="linkish dark" href="#fornitori">${esc(p.supplier)}</a>`:esc(p.supplier)):'<span class="note">Da trovare</span>'}</dd>
+      <dt>Tech pack</dt><dd>${tp?`<a class="linkish dark" href="${esc(tp)}" target="_blank" rel="noopener">Apri</a>`:'<span class="note">Manca il link</span>'}</dd>
+      ${p.colors||p.sizes?`<dt>Colori · taglie</dt><dd>${esc([p.colors,p.sizes].filter(Boolean).join(' · '))}</dd>`:''}
+      <dt>Pezzi · costo · prezzo</dt><dd>${typeof p.qty==='number'?esc(p.qty)+' pz':'—'} · ${fmtEur(p.unitCost)} · ${fmtEur(p.price)}</dd>
+      ${m!=null?`<dt>Margine</dt><dd><b>${fmtEur(m)}</b>${p.price?` (${Math.round(m/p.price*100)}%)`:''}${p.qty?` · su ${esc(p.qty)} pz ${fmtEur(m*p.qty)}`:''}</dd>`:''}
+      ${dates.map(([l,d])=>`<dt>${l} entro</dt><dd class="${daysTo(d)<0&&i<5?'late':''}">${fmtDate(d)}${daysTo(d)<0&&i<5?' · in ritardo':''}</dd>`).join('')}
+      ${nt&&allowed('attivita')?`<dt>Attività</dt><dd><a class="linkish dark" href="#attivita">${nt} aperte</a></dd>`:''}</dl>
+    <div class="stfoot"><span class="note">${esc(p.byName||'')}</span><span style="display:flex;gap:10px;align-items:center">${S.canWrite?`${i>=0&&i<PSTAGES.length-1?`<button class="linkish dark" data-act="prnext" data-id="${esc(p.id)}" type="button">Passa a ${esc(PSTAGES[i+1])}</button>`:''}<button class="linkish" data-act="gedit" data-col="products" data-id="${esc(p.id)}" type="button">Modifica</button><button class="x ${S.confirmDel===ck?'confirm':''}" data-act="gdel" data-col="products" data-id="${esc(p.id)}" aria-label="Elimina prodotto">${S.confirmDel===ck?'Ok?':'×'}</button>`:''}</span></div>
+    ${gOpen('products',p.id)?gEditor('products',p):''}</article>`}
+
+/* ===================== SOLDI ===================== */
+const MCATS=['Prodotto e campioni','Eventi','Ads e social','Campagna in strada','Strumenti e abbonamenti','Spedizioni','Marchio e legale','Altro'];
+const ICATS=['Quote soci','Entrate eventi','Vendite e pre-order','Investitori','Altre entrate'];
+const MSTAT=['Pagata dalla cassa','Da rimborsare','Rimborsata'];
+const mnCats=()=>[...new Set([...MCATS,...S.budget.map(b=>b.name).filter(Boolean),...ICATS])];
+const amtOf=m=>Number(m.amount)||0;
+function viewMoney(){
+  return `${head('Cassa · spese · entrate','Budget','Ogni spesa e ogni entrata in un posto solo. Chi anticipa di tasca sua segna "Da rimborsare", così non si perde niente.')}
+    <section><div class="kpis" id="mnkpi"></div></section>
+    <section><div class="sec-head"><h2>Previsto per voce</h2><span class="note">Speso rispetto al previsto</span></div>
+      <details class="addbox" id="bg-add"><summary class="btn ghost">Nuova voce di budget</summary>
+      <form class="form" id="bgform">
+        <label class="wide" for="bg-name">Voce<input id="bg-name" required list="nk-mcats" maxlength="60" placeholder="Es. Eventi"></label>
+        <label for="bg-amt">Previsto €<input id="bg-amt" required inputmode="decimal" placeholder="Es. 500"></label>
+        <label class="wide" for="bg-note">Nota<input id="bg-note" maxlength="200" placeholder="Es. pop-up Firenze + sticker"></label>
+        <button class="btn" type="submit">Aggiungi voce</button></form></details>
+      <datalist id="nk-mcats">${MCATS.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+      <div class="panel" id="bglist"></div></section>
+    <section><div class="sec-head"><h2>Movimenti</h2><button class="linkish dark" data-act="mncsv" type="button">Scarica CSV</button></div>
+      <details class="addbox" id="mn-add"><summary class="btn ghost">Nuova spesa o entrata</summary>
+      <form class="form" id="mnform">
+        <label for="mn-type">Tipo<select id="mn-type"><option value="uscita">Uscita</option><option value="entrata">Entrata</option></select></label>
+        <label for="mn-date">Data<input id="mn-date" type="date" required value="${today()}"></label>
+        <label class="wide" for="mn-desc">Cosa<input id="mn-desc" required maxlength="120" placeholder="Es. Campioni balaclava"></label>
+        <label for="mn-amt">Importo €<input id="mn-amt" required inputmode="decimal" placeholder="Es. 85,00"></label>
+        <label for="mn-cat">Voce<select id="mn-cat"><optgroup label="Uscite">${[...new Set([...MCATS,...S.budget.map(b=>b.name).filter(Boolean)])].map(x=>`<option>${esc(x)}</option>`).join('')}</optgroup><optgroup label="Entrate">${ICATS.map(x=>`<option>${esc(x)}</option>`).join('')}</optgroup></select></label>
+        <label for="mn-who">Chi ha pagato o versato<input id="mn-who" list="nk-people3" maxlength="60" value="${esc(S.myName||'')}"></label>
+        <label for="mn-status">Stato (uscite)<select id="mn-status">${optsOf(MSTAT,'Pagata dalla cassa')}</select></label>
+        <label for="mn-prod">Prodotto<input id="mn-prod" list="nk-prods" maxlength="80" placeholder="Facoltativo"></label>
+        <label class="wide" for="mn-rec">Ricevuta (link Drive)<input id="mn-rec" type="url" placeholder="https://…"></label>
+        <button class="btn" type="submit">Salva</button></form></details>
+      <datalist id="nk-people3">${peopleNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist><datalist id="nk-prods">${S.products.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>
+      <div class="filters" id="mnfilters"></div><div class="panel" id="mnlist"></div></section>
+    <section><div class="sec-head"><h2>Chi ha anticipato e chi ha versato</h2><span class="note">Per i soci: quote versate e spese da rimborsare</span></div><div class="panel" id="mnpeople"></div></section>`}
+
+/* ===================== DECISIONI E RIUNIONI ===================== */
+const DCSTATI=['Aperta','Decisa','Rimandata'];
+function viewDecisions(){
+  return `${head('Cosa · chi decide · entro quando','Decisioni','Le decisioni aperte compaiono anche in Home. Dopo ogni call segnate cosa si è deciso e chi fa cosa.')}
+    <section><details class="addbox" id="dc-add"><summary class="btn ghost">Nuova decisione da prendere</summary>
+      <form class="form" id="dcform">
+        <label class="wide" for="dc-title">Cosa decidere<input id="dc-title" required maxlength="140" placeholder="Es. Data di uscita del drop"></label>
+        <label for="dc-owner">Chi decide<select id="dc-owner">${teamOpts()}</select></label>
+        <label for="dc-date">Entro il<input id="dc-date" type="date"></label>
+        <label class="full" for="dc-ctx">Contesto e opzioni<textarea id="dc-ctx" rows="3" maxlength="4000" placeholder="Le strade possibili, pro e contro, numeri utili"></textarea></label>
+        <button class="btn" type="submit">Aggiungi</button></form></details>
+      <div class="filters" id="dcfilters"></div><div id="dclist"></div></section>
+    <section><div class="sec-head"><h2>Riunioni</h2><span class="note">Ordine del giorno, appunti, decisioni prese e attività</span></div>
+      <details class="addbox" id="mt-add"><summary class="btn ghost">Nuova riunione</summary>
+      <form class="form" id="mtform">
+        <label class="wide" for="mt-title">Riunione<input id="mt-title" required maxlength="120" placeholder="Es. Call settimanale soci"></label>
+        <label for="mt-date">Data<input id="mt-date" type="date" required value="${today()}"></label>
+        <label for="mt-time">Ora<input id="mt-time" type="time"></label>
+        <label for="mt-place">Dove<input id="mt-place" maxlength="60" placeholder="Online, Firenze…"></label>
+        <label>Chi c'è${multiBox('mt-people')}</label>
+        <label class="full" for="mt-agenda">Ordine del giorno<textarea id="mt-agenda" rows="3" maxlength="4000" placeholder="Un punto per riga"></textarea></label>
+        <button class="btn" type="submit">Aggiungi riunione</button></form></details>
+      <div id="mtlist"></div></section>`}
+function dcCard(d){const ck='decisions:'+d.id,st=d.status||'Aperta',late=st==='Aperta'&&isDate(d.dueDate)&&daysTo(d.dueDate)<0,mt=d.meetingId&&S.meetings.find(m=>m.id===d.meetingId);
+  return `<article class="stcard"><div class="sttop"><span class="sttipo">Decisione</span>${isDate(d.dueDate)&&st==='Aperta'?`<span class="note" style="${late?'color:var(--red);font-weight:700':''}">entro ${fmtDate(d.dueDate)}${late?' · in ritardo':''}</span>`:''}<span class="dcstat s-${esc(lc(st))}">${esc(st)}</span></div>
+    <h3>${esc(d.title)}</h3>
+    ${d.context?`<p class="stdesc">${esc(d.context).replace(/\n/g,'<br>')}</p>`:''}
+    <dl><dt>Chi decide</dt><dd class="${noOwner(d)&&st==='Aperta'?'warn':''}">${noOwner(d)?'Da assegnare':esc(d.owner)}</dd>
+      ${d.outcome?`<dt>Deciso</dt><dd><b>${esc(d.outcome).replace(/\n/g,'<br>')}</b></dd>`:''}
+      ${d.decidedAt?`<dt>Quando</dt><dd>${new Date(d.decidedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}${d.decidedByName?' · segnata da '+esc(d.decidedByName):''}</dd>`:''}
+      ${mt?`<dt>Riunione</dt><dd>${esc(mt.title)} · ${fmtDate(mt.date)}</dd>`:''}</dl>
+    <div class="stfoot"><span class="note">${esc(d.byName||'')}</span><span style="display:flex;gap:10px;align-items:center">${S.canWrite?`${st!=='Decisa'?`<button class="linkish dark" data-act="dcdecide" data-id="${esc(d.id)}" type="button">Segna decisa</button>`:''}<button class="linkish" data-act="gedit" data-col="decisions" data-id="${esc(d.id)}" type="button">Modifica</button><button class="x ${S.confirmDel===ck?'confirm':''}" data-act="gdel" data-col="decisions" data-id="${esc(d.id)}" aria-label="Elimina decisione">${S.confirmDel===ck?'Ok?':'×'}</button>`:''}</span></div>
+    ${gOpen('decisions',d.id)?gEditor('decisions',d):''}</article>`}
+function mtCard(m){const ck='meetings:'+m.id,T=S.tasks.filter(t=>t.meetingId===m.id),D=S.decisions.filter(d=>d.meetingId===m.id),ppl=(m.helpers||[]).map(h=>h.name||h.email).join(', ');
+  return `<article class="stcard"><div class="sttop"><span class="sttipo">${isDate(m.date)?fmtLong(m.date):''}${m.time?' · '+esc(m.time):''}</span>${m.place?`<span class="note">${esc(m.place)}</span>`:''}</div>
+    <h3>${esc(m.title)}</h3>${ppl?`<p class="note" style="margin:0 0 8px">Con ${esc(ppl)}</p>`:''}
+    ${m.agenda?`<dl><dt>Ordine del giorno</dt><dd>${esc(m.agenda).replace(/\n/g,'<br>')}</dd></dl>`:''}
+    ${m.notes?`<dl><dt>Appunti</dt><dd>${esc(m.notes).replace(/\n/g,'<br>')}</dd></dl>`:''}
+    ${D.length||T.length?`<div class="mtlinks">${D.map(d=>`<span>Deciso: <b>${esc(d.title)}</b></span>`).join('')}${T.map(t=>`<span>Attività: <b>${esc(t.title)}</b> · ${noOwner(t)?'<span style="color:var(--red)">senza responsabile</span>':esc(t.owner)}${isDate(t.dueDate)?' · entro '+fmtDate(t.dueDate):''}${t.status==='done'?' · fatta':''}</span>`).join('')}</div>`:''}
+    ${S.canWrite?`<form class="mtq" data-mtdec="${esc(m.id)}"><label style="flex:3 1 220px">Decisione presa<input name="t" maxlength="140" placeholder="Es. Il drop esce a marzo"></label><button class="btn sm ghost" type="submit">Aggiungi</button></form>
+    ${allowed('attivita')?`<form class="mtq" data-mttask="${esc(m.id)}"><label style="flex:3 1 200px">Chi fa cosa<input name="t" maxlength="140" placeholder="Es. Chiedere 3 preventivi"></label><label style="flex:1 1 140px">Chi<select name="o">${teamOpts()}</select></label><label style="flex:1 1 120px">Entro<input name="d" type="date"></label><button class="btn sm ghost" type="submit">Crea attività</button></form>`:''}`:''}
+    <div class="stfoot"><span class="note">${esc(m.byName||'')}</span><span style="display:flex;gap:10px;align-items:center">${S.canWrite?`<button class="linkish dark" data-act="gedit" data-col="meetings" data-id="${esc(m.id)}" type="button">${m.notes?'Modifica':'Scrivi gli appunti'}</button><button class="x ${S.confirmDel===ck?'confirm':''}" data-act="gdel" data-col="meetings" data-id="${esc(m.id)}" aria-label="Elimina riunione">${S.confirmDel===ck?'Ok?':'×'}</button>`:''}</span></div>
+    ${gOpen('meetings',m.id)?gEditor('meetings',m):''}</article>`}
+
+/* ---------- riempimento delle tre sezioni ---------- */
+function fillMore(r){
+  // home: decisioni
+  const hd=$('homedecs');if(hd){const O=S.decisions.filter(d=>(d.status||'Aperta')==='Aperta').sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
+    const h=S.loaded.decisions&&S.decisions.length?(O.length?`<div class="hdecs">${O.slice(0,8).map(d=>`<a href="#decisioni">${esc(d.title)}<small>${noOwner(d)?'chi decide: da assegnare':'decide '+esc(d.owner)}${isDate(d.dueDate)?' · entro '+fmtDate(d.dueDate):''}</small></a>`).join('')}</div>`:'<div class="empty">Nessuna decisione aperta.</div>')
+      :`<div class="decs">${OPEN.map(d=>`<span>${esc(d)}</span>`).join('')}</div>${S.loaded.decisions&&S.canWrite&&allowed('decisioni')?'<p style="text-align:center;margin-top:14px"><button class="linkish dark" data-act="dcimport" type="button">Sposta queste decisioni nella sezione Decisioni</button></p>':''}`;
+    if(hd.dataset.h!==h){hd.dataset.h=h;hd.innerHTML=h}}
+  // prodotti
+  if($('prlist')){const dl=$('nk-sups');if(dl){const h=S.suppliers.map(x=>`<option value="${esc(x.name)}">`).join('');if(dl.dataset.h!==h){dl.dataset.h=h;dl.innerHTML=h}}
+    const fx=$('prfilters'),act=S.products.filter(p=>!POFF.includes(p.stage)),cnt=k=>act.filter(p=>(p.stage||'Idea')===k).length;
+    const fh=S.products.length?[['','Tutti',act.length],...PSTAGES.filter(k=>cnt(k)).map(k=>[k,k,cnt(k)])].map(([k,l,n])=>`<button class="chip ${S.prF===k?'on':''}" data-act="prf" data-k="${esc(k)}" type="button">${esc(l)}<small>${n}</small></button>`).join(''):'';
+    if(fx.dataset.h!==fh){fx.dataset.h=fh;fx.innerHTML=fh}
+    const el=$('prlist');if(!keepFocus(el)){const L=act.filter(p=>!S.prF||(p.stage||'Idea')===S.prF).sort((a,b)=>PSTAGES.indexOf(b.stage||'Idea')-PSTAGES.indexOf(a.stage||'Idea')||(a.name||'').localeCompare(b.name||''));
+      el.innerHTML=!S.loaded.products?'<div class="empty">Carico…</div>':!S.products.length?`<div class="empty">Ancora nessun prodotto.${S.canWrite?' <button class="linkish dark" data-act="prseed" type="button">Aggiungi balaclava, polo e kit da fumo</button> con quello che sappiamo già, poi completate le schede.':''}</div>`:L.length?`<div class="prgrid">${L.map(prCard).join('')}</div>`:'<div class="empty">Niente in questa fase.</div>'}
+    const off=S.products.filter(p=>POFF.includes(p.stage)),ow=$('proffwrap');if(ow){ow.hidden=!off.length;const oe=$('proff');if(!keepFocus(oe))oe.innerHTML=off.map(prCard).join('')}}
+  // soldi
+  if($('mnlist')){const U=S.money.filter(m=>m.type!=='entrata'),E=S.money.filter(m=>m.type==='entrata'),sum=L=>L.reduce((a,m)=>a+amtOf(m),0);
+    const out=sum(U.filter(m=>m.status!=='Da rimborsare'&&m.status!=='Rimborsata').concat(U.filter(m=>m.status==='Rimborsata'))),inn=sum(E),owed=sum(U.filter(m=>m.status==='Da rimborsare')),bud=S.budget.reduce((a,b)=>a+(Number(b.amount)||0),0);
+    const k=$('mnkpi');k.innerHTML=!S.loaded.money?'<div class="empty">Carico…</div>':`<div class="kpi"><h3>Entrate</h3><div class="big">${fmtEur(inn)}</div></div><div class="kpi"><h3>Uscite pagate</h3><div class="big">${fmtEur(out)}</div></div><div class="kpi"><h3>In cassa</h3><div class="big">${fmtEur(inn-out)}</div></div><div class="kpi ${owed?'warn':''}"><h3>Da rimborsare</h3><div class="big">${fmtEur(owed)}</div></div>${bud?`<div class="kpi"><h3>Budget totale · speso</h3><div class="big">${Math.round(sum(U)/bud*100)}%</div><span class="note">${fmtEur(sum(U))} su ${fmtEur(bud)}</span></div>`:''}`;
+    const bl=$('bglist');if(!keepFocus(bl)){const spent=n=>sum(U.filter(m=>lc(m.category)===lc(n)));const noB=U.filter(m=>!S.budget.some(b=>lc(b.name)===lc(m.category)));
+      bl.innerHTML=!S.loaded.budget?'<div class="empty">Carico…</div>':!S.budget.length&&!U.length?'<div class="empty">Nessuna voce di budget. Aggiungi la prima: per esempio Prodotto e campioni, Eventi, Ads e social.</div>':`<div class="bgrow head"><span>Voce</span><span class="amt">Previsto</span><span class="amt">Speso</span><span class="amt">Resta</span><span></span><span></span></div>`+
+        [...S.budget].sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(b=>{const sp=spent(b.name),pl=Number(b.amount)||0,pc=pl?Math.min(100,sp/pl*100):100,ck='budget:'+b.id;
+          return `<div class="bgrow"><span><b>${esc(b.name)}</b>${b.note?`<br><span class="note">${esc(b.note)}</span>`:''}</span><span class="amt">${fmtEur(pl)}</span><span class="amt">${fmtEur(sp)}</span><span class="amt" style="${sp>pl?'color:var(--red)':''}">${fmtEur(pl-sp)}</span><span class="bgbar ${sp>pl?'over':''}"><i style="width:${pc}%"></i></span>
+            <span style="display:flex;gap:8px;justify-content:end">${S.canWrite?`${gBtn('budget',b.id,'Modifica')}<button class="x ${S.confirmDel===ck?'confirm':''}" data-act="gdel" data-col="budget" data-id="${esc(b.id)}" aria-label="Elimina voce">${S.confirmDel===ck?'Ok?':'×'}</button>`:''}</span></div>${gOpen('budget',b.id)?`<div style="padding:0 16px 12px">${gEditor('budget',b)}</div>`:''}`}).join('')+
+        (noB.length?`<div class="bgrow"><span><b>Senza budget</b><br><span class="note">${esc([...new Set(noB.map(m=>m.category||'Altro'))].join(', '))}</span></span><span class="amt">—</span><span class="amt">${fmtEur(sum(noB))}</span><span></span><span></span><span></span></div>`:'')}
+    const F=S.mnF,fh=[['tutti','Tutti',S.money.length],['uscita','Uscite',U.length],['entrata','Entrate',E.length],['rimb','Da rimborsare',U.filter(m=>m.status==='Da rimborsare').length]].map(([k,l,n])=>`<button class="chip ${F===k?'on':''}" data-act="mnf" data-k="${k}" type="button">${l}<small>${n}</small></button>`).join('');
+    const fx=$('mnfilters');if(fx.dataset.h!==fh){fx.dataset.h=fh;fx.innerHTML=fh}
+    const ml=$('mnlist');if(!keepFocus(ml)){const L=S.money.filter(m=>F==='tutti'||(F==='rimb'?m.type!=='entrata'&&m.status==='Da rimborsare':(m.type||'uscita')===F)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
+      ml.innerHTML=!S.loaded.money?'<div class="empty">Carico…</div>':!L.length?'<div class="empty">Nessun movimento qui.</div>':`<div class="mnrow head"><span>Data</span><span>Cosa</span><span>Chi</span><span>Stato</span><span class="amt">Importo</span><span></span></div>`+L.map(m=>{const ck='money:'+m.id,inn=m.type==='entrata',rc=safeUrl(m.receipt);
+        return `<div class="mnrow"><span class="note">${fmtDate(m.date)}</span><span><b>${esc(m.desc)}</b><br><span class="note">${esc(m.category||'')}${m.product?' · '+esc(m.product):''}${rc?` · <a class="linkish" href="${esc(rc)}" target="_blank" rel="noopener">ricevuta</a>`:''}</span></span>
+          <span>${esc(m.who||'—')}</span><span class="note" style="${!inn&&m.status==='Da rimborsare'?'color:var(--red);font-weight:700':''}">${inn?'Entrata':esc(m.status||'Pagata dalla cassa')}</span><span class="amt ${inn?'in':''}">${inn?'+ ':'− '}${fmtEur(amtOf(m))}</span>
+          <span style="display:flex;gap:8px;justify-content:end;align-items:center">${S.canWrite?`${!inn&&m.status==='Da rimborsare'?`<button class="linkish dark" data-act="mnpaid" data-id="${esc(m.id)}" type="button">Rimborsata</button>`:''}${gBtn('money',m.id,'Modifica')}<button class="x ${S.confirmDel===ck?'confirm':''}" data-act="gdel" data-col="money" data-id="${esc(m.id)}" aria-label="Elimina movimento">${S.confirmDel===ck?'Ok?':'×'}</button>`:''}</span></div>${gOpen('money',m.id)?`<div style="padding:0 16px 12px">${gEditor('money',m)}</div>`:''}`}).join('')}
+    const pp=$('mnpeople');if(pp){const P={};const add=(n,k,v)=>{n=(n||'').trim();if(!n)return;P[n]=P[n]||{ant:0,owed:0,quote:0};P[n][k]+=v};
+      U.forEach(m=>{if(m.status==='Da rimborsare'||m.status==='Rimborsata')add(m.who,'ant',amtOf(m));if(m.status==='Da rimborsare')add(m.who,'owed',amtOf(m))});E.filter(m=>m.category==='Quote soci').forEach(m=>add(m.who,'quote',amtOf(m)));
+      const R=Object.entries(P).sort((a,b)=>a[0].localeCompare(b[0]));
+      pp.innerHTML=R.length?`<div class="pprow head"><span>Persona</span><span class="amt">Quote versate</span><span class="amt">Anticipato</span><span class="amt">Da rimborsare</span></div>`+R.map(([n,v])=>`<div class="pprow"><b>${esc(n)}</b><span class="amt">${fmtEur(v.quote)}</span><span class="amt">${fmtEur(v.ant)}</span><span class="amt" style="${v.owed?'color:var(--red)':''}">${fmtEur(v.owed)}</span></div>`).join(''):'<div class="empty">Ancora niente. Le quote dei soci si segnano come entrata con voce "Quote soci".</div>'}}
+  // decisioni e riunioni
+  if($('dclist')){const F=S.dcF,cnt=k=>S.decisions.filter(d=>(d.status||'Aperta')===k).length;
+    const fh=[...DCSTATI.map(k=>[k,k==='Aperta'?'Aperte':k==='Decisa'?'Decise':'Rimandate',cnt(k)]),['','Tutte',S.decisions.length]].map(([k,l,n])=>`<button class="chip ${F===k?'on':''}" data-act="dcf" data-k="${esc(k)}" type="button">${l}<small>${n}</small></button>`).join('');
+    const fx=$('dcfilters');if(fx.dataset.h!==fh){fx.dataset.h=fh;fx.innerHTML=fh}
+    const el=$('dclist');if(!keepFocus(el)){const L=S.decisions.filter(d=>!F||(d.status||'Aperta')===F).sort((a,b)=>F==='Decisa'?(b.decidedAt||0)-(a.decidedAt||0):(a.dueDate||'9999').localeCompare(b.dueDate||'9999')||(b.createdAt||0)-(a.createdAt||0));
+      el.innerHTML=!S.loaded.decisions?'<div class="empty">Carico…</div>':!S.decisions.length?`<div class="empty">Nessuna decisione ancora.${S.canWrite?' <button class="linkish dark" data-act="dcimport" type="button">Importa le decisioni aperte della Home</button>':''}</div>`:L.length?`<div class="prgrid">${L.map(dcCard).join('')}</div>`:'<div class="empty">Niente qui.</div>'}
+    const ml=$('mtlist');if(ml&&!keepFocus(ml)){const L=[...S.meetings].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.time||'').localeCompare(a.time||''));
+      ml.innerHTML=!S.loaded.meetings?'<div class="empty">Carico…</div>':L.length?`<div class="prgrid">${L.map(mtCard).join('')}</div>`:'<div class="empty">Nessuna riunione segnata. Aggiungi la prossima call: durante la call scrivete appunti, decisioni e chi fa cosa.</div>'}}
+}
+function viewMarketing(){
+  return `${head('Numeri','Marketing','Caricate i dati ogni settimana o ogni mese: i grafici si aggiornano da soli.')}<div style="margin-top:-8px">${mkTabs('marketing')}</div>
+    <section><div class="mkbar"><div class="filters" role="tablist" style="margin:0">${[['settimana','Settimanale'],['mese','Mensile']].map(([k,l])=>`<button class="chip ${S.mkScale===k?'on':''}" data-act="mkscale" data-k="${k}" type="button">${l}</button>`).join('')}</div><span class="note" id="mk-range"></span></div>
+      <div class="mkgrid" id="mkgrid"></div><div class="mktip" id="mktip" hidden></div></section>
+    <section><div class="sec-head"><h2>Social</h2><span class="note" id="so-when">Export automatico ogni lunedì alle 00:00 · Instagram, TikTok, YouTube</span></div><div id="sowrap"></div></section>
+    <section><div class="sec-head"><h2>Filosofie e strategie</h2><span class="note">Come pensiamo il marketing di NoKap e cosa proviamo</span></div>
+      ${stForm()}
       <div class="filters" id="stfilters" style="margin-top:6px"></div>
       <div class="stboard" id="stboard"></div></section>
     <section><div class="sec-head"><h2>Carica i dati</h2><span class="note">A mano o da un file CSV/Excel salvato come CSV</span></div>
@@ -1111,7 +1371,7 @@ const SORIZZ=['Breve termine','Lungo termine'];
 const SSTATI=['Proposta','Approvata','In corso','Fatta','Messa da parte'];
 const SMETODI=['Sticker e guerrilla','Eventi dal vivo','Collab con artisti','Community e passaparola','Contenuti social','Scarsità e drop','PR e stampa','Pop-up e retail','Partnership con brand','Prodotto'];
 function stCard(s){const ck='st:'+s.id;
-  return `<article class="stcard t-${esc((s.tipo||'').toLowerCase())}"><div class="sttop"><span class="sttipo">${esc(s.tipo||'Strategia')}</span>${s.metodo?`<span class="note">${esc(s.metodo)}</span>`:''}<span class="ststat s-${esc((s.status||'Proposta').toLowerCase().replace(/\s+/g,'-'))}">${esc(s.status||'Proposta')}</span></div>
+  return `<article class="stcard t-${esc((s.tipo||'').toLowerCase())}"><div class="sttop"><span class="sttipo">${esc(s.tipo||'Strategia')}</span>${s.metodo?`<span class="note">${esc(s.metodo)}</span>`:''}${s.channel?`<span class="stch">${esc(s.channel)}</span>`:''}<span class="ststat s-${esc((s.status||'Proposta').toLowerCase().replace(/\s+/g,'-'))}">${esc(s.status||'Proposta')}</span></div>
     <h3>${esc(s.title)}</h3>${s.desc?`<p class="stdesc">${esc(s.desc).replace(/\n/g,'<br>')}</p>`:''}
     ${s.goal||s.measure?`<dl>${s.goal?`<dt>Obiettivo</dt><dd>${esc(s.goal)}</dd>`:''}${s.measure?`<dt>Come la misuriamo</dt><dd>${esc(s.measure)}</dd>`:''}</dl>`:''}
     <div class="stfoot"><span class="note">${esc(s.byName||'')}${s.createdAt?' · '+new Date(s.createdAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'}):''}</span><span style="display:flex;gap:8px">${S.canWrite?`<button class="linkish" data-act="gedit" data-col="strategies" data-id="${esc(s.id)}" type="button">Modifica</button><button class="x ${S.confirmDel===ck?'confirm':''}" data-act="delst" data-id="${esc(s.id)}" aria-label="Elimina">${S.confirmDel===ck?'Ok?':'×'}</button>`:''}</span></div>
@@ -1420,6 +1680,7 @@ function countdown(){
 
 /* ---------- fill sezioni nuove ---------- */
 function fillExtra(r){
+  fillMore(r);
   {const tg=$('treegrid');if(tg){const x=treeLeaves();if(tg.dataset.h!==x){tg.dataset.h=x;tg.innerHTML=x}}}
   // calendario scadenze
   if($('dlcal')){const K={deadlines:'deadline',tasks:'task',drafts:'draft',events:'event'};const it=allDeadlines().map(x=>({...x,kind:x.key==='drop'?'drop':K[x.col]||'deadline',time:x.col==='events'?(S.events.find(e=>e.id===x.id)||{}).time:''}));
@@ -1468,6 +1729,23 @@ function fillExtra(r){
       const L=S.strategies.filter(s=>(!F.tipo||s.tipo===F.tipo)&&(!F.metodo||s.metodo===F.metodo)).sort((a,b)=>STIPI.indexOf(a.tipo)-STIPI.indexOf(b.tipo)||(b.createdAt||0)-(a.createdAt||0));
       const cols=(F.orizz?[F.orizz]:SORIZZ);
       bd.innerHTML=!S.loaded.strategies?'<div class="empty">Carico…</div>':!S.strategies.length?'<div class="empty">Ancora nessuna idea. Condividi la prima: anche una frase basta.</div>':`<div class="stcols c${cols.length}">${cols.map(o=>{const X=L.filter(s=>(s.orizz||'Breve termine')===o);return `<div class="stcol"><div class="sthead"><b>${o}</b><span class="note">${X.length}</span></div>${X.length?X.map(stCard).join(''):'<div class="empty" style="padding:22px 12px">Niente con questi filtri.</div>'}</div>`}).join('')}</div>`}}
+  // marketing per social
+  if(r.startsWith('marketing-')&&SOCIAL[r.slice(10)]){const c=SOCIAL[r.slice(10)],put=(id,h)=>{const el=$(id);if(el&&el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}};
+    const lk=S.links.find(l=>l.id===c.link||lc(l.label)===lc(c.name)),u=lk&&safeUrl(lk.url),cd=S.drafts.filter(d=>d.channel===c.name);
+    put('chline',`<span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(c.handle||u.replace(/^https?:\/\/(www\.)?/,''))}</a>`:`${c.handle?esc(c.handle)+' · ':''}<a class="miss" href="#link">link del profilo da inserire</a>`}</span><span>${S.loaded.drafts?cd.filter(d=>d.status!=='pubblicato').length+' in lavorazione · '+cd.filter(d=>d.status==='pubblicato').length+' pubblicati':''}</span>`);
+    {const W=S.metrics.filter(m=>m.scale==='social'&&m.period).sort((a,b)=>b.period.localeCompare(a.period)),r0=W.length?soReport(W[0]):{};
+      put('chexport',r0[c.id]?`<p class="note" style="margin:0 0 8px">Ultimo export automatico · settimana del ${esc(fmtDate(W[0].period))}. Post e video uno per uno nella <a class="linkish dark" href="#marketing">Panoramica</a>.</p><div class="sogrid">${soAcc(c.id,r0[c.id])}</div>`:S.loaded.metrics?'<p class="note" style="margin:0">L\'export automatico del lunedì per questo canale non è ancora arrivato. Intanto potete inserire i numeri a mano qui sotto.</p>':'')}
+    const sc=S.mkScale,D=S.metrics.filter(m=>m.scale===sc&&m.period).sort((a,b)=>a.period.localeCompare(b.period));
+    const labs=[...new Set([...c.mk,...D.flatMap(m=>Object.keys(m.values||{})).filter(l=>chOfLabel(c,l))])];
+    put('chmkgrid',!S.loaded.metrics?'<div class="empty">Carico i dati…</div>':labs.map(l=>{const pts=D.filter(m=>typeof (m.values||{})[l]==='number').map(m=>({p:m.period,v:m.values[l]}));
+      if(!pts.length)return `<div class="mkcard"><h3>${esc(l)}</h3><div class="big">—</div><span class="mkdl">Nessun dato ${sc==='mese'?'mensile':'settimanale'} ancora</span></div>`;
+      const last=pts[pts.length-1],prev=pts.length>1?pts[pts.length-2]:null,dl=prev?last.v-prev.v:null,pc=prev&&prev.v?dl/Math.abs(prev.v)*100:null;
+      return `<div class="mkcard"><h3>${esc(l)}</h3><div class="big">${fmtNum(last.v,l)}</div><span class="mkdl">${prev?`<b>${dl>=0?'+':''}${fmtNum(dl)}</b>${pc!=null?` (${dl>=0?'+':''}${pc.toFixed(1).replace('.',',')}%)`:''} rispetto a ${esc(periodLabel(sc,prev.p))}`:esc(periodLabel(sc,last.p))}</span>${mkChart(l,pts,sc)}</div>`}).join(''));
+    const cc=$('chcal');if(cc)cc.innerHTML=calHtml('ch-'+c.id,cd.filter(d=>isDate(d.date)).map(d=>({date:d.date,title:d.title,kind:'draft',col:'drafts',id:d.id,src:(d.kind||'Contenuto')+' · '+(DSTATUS[d.status]||'Bozza')})))+`<p class="note" style="margin-top:8px">${cd.filter(d=>isDate(d.date)&&d.status!=='pubblicato').length?'Le bozze di '+esc(c.name)+' con una data di uscita.':'Nessuna uscita in calendario: dai una data alle bozze di '+esc(c.name)+'.'}</p>`;
+    const busyEl=el=>el&&el.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+    const dr=$('chdrafts');if(dr&&!busyEl(dr))dr.innerHTML=!S.loaded.drafts?'<div class="empty">Carico…</div>':draftsHtml(sortDrafts(cd.filter(d=>d.status!=='pubblicato')),'Nessun contenuto '+esc(c.name)+' in lavorazione. Scrivine uno con "Nuova bozza".');
+    const sb=$('chstrat');if(sb&&!busyEl(sb)){const L=S.strategies.filter(s=>s.channel===c.name).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      sb.innerHTML=!S.loaded.strategies?'<div class="empty">Carico…</div>':L.length?`<div class="stcols c2">${SORIZZ.map(o=>{const X=L.filter(s=>(s.orizz||'Breve termine')===o);return `<div class="stcol"><div class="sthead"><b>${o}</b><span class="note">${X.length}</span></div>${X.length?X.map(stCard).join(''):'<div class="empty" style="padding:22px 12px">Niente qui.</div>'}</div>`}).join('')}</div>`:'<div class="empty">Ancora nessuna strategia per '+esc(c.name)+'. Condividi la prima qui sopra.</div>'}}
   // marketing
   if($('mkgrid')){const sc=S.mkScale,D=S.metrics.filter(m=>m.scale===sc&&m.period).sort((a,b)=>a.period.localeCompare(b.period));
     const labs=[...new Set(D.flatMap(m=>Object.keys(m.values||{})))].sort(mkSort);
@@ -1664,8 +1942,8 @@ function render(){
   const r=route();let h;
   if(S.db&&S.email&&!allowed(r)){location.replace('#'+homeOf());return}
   updateChrome();
-  const V={note:viewNotes,collab:viewCollabs,eventi:viewEvents,marketing:viewMarketing,dove:viewDove,fornitori:viewSuppliers,team:viewTeam,attivita:viewTasks,scadenze:viewDeadlines,testi:viewTexts,file:viewFiles,moodboard:viewMood,link:viewLinks,brand:viewBrand};
-  h=V[r]?V[r]():r.startsWith('area-')?viewArea(r.slice(5)):r.startsWith('ref-')?viewRef(r.slice(4)):viewHome();
+  const V={prodotti:viewProducts,budget:viewMoney,decisioni:viewDecisions,note:viewNotes,collab:viewCollabs,eventi:viewEvents,marketing:viewMarketing,dove:viewDove,fornitori:viewSuppliers,team:viewTeam,attivita:viewTasks,scadenze:viewDeadlines,testi:viewTexts,file:viewFiles,moodboard:viewMood,link:viewLinks,brand:viewBrand};
+  h=V[r]?V[r]():r.startsWith('marketing-')?viewSocial(r.slice(10)):r.startsWith('area-')?viewArea(r.slice(5)):r.startsWith('ref-')?viewRef(r.slice(4)):viewHome();
   $('main').innerHTML=h;window.scrollTo(0,0);S.confirmDel=null;S.editingTask=null;S.gedit=null;S.gdraft=null;S.editingCity=null;S.editingBrand=false;S.editingSupplier=null;S.editingTpl=null;S.scheduling=null;S.editingLink=null;S.editingDraft=null;S.reviewing=null;setMenu(false);fill();showNote();
 }
 let noteMsg='';
@@ -1860,7 +2138,7 @@ document.addEventListener('click',e=>{
   if(act==='gedit'){const col=b.dataset.col;if(col==='outbox'&&!canApprove())return;S.gedit=col+':'+id;S.gdraft={};S.editingTask=null;S.reviewing=null;fill();const f=document.querySelector('.gedit [data-gf]');if(f)f.focus({preventScroll:true});return}
   if(act==='gcancel'){S.gedit=null;S.gdraft=null;if(document.activeElement)document.activeElement.blur();fill();return}
   if(act==='dellink2'){conf('l:'+id,()=>S.db.collection('links').doc(id).delete());return}
-  if(act==='gsave'){const col=b.dataset.col,list={notes:S.notes,collabs:S.collabs,strategies:S.strategies,events:S.events,metrics:S.metrics,tasks:S.tasks,deadlines:S.deadlines,drafts:S.drafts,refs:S.refs,refitems:S.refitems,links:S.links,outbox:S.outbox,pending:S.pending,uploads:S.uploads}[col]||[];const doc=list.find(x=>x.id===id);if(!doc)return;
+  if(act==='gsave'){const col=b.dataset.col,list={notes:S.notes,collabs:S.collabs,strategies:S.strategies,events:S.events,metrics:S.metrics,tasks:S.tasks,deadlines:S.deadlines,drafts:S.drafts,refs:S.refs,refitems:S.refitems,links:S.links,outbox:S.outbox,pending:S.pending,uploads:S.uploads,products:S.products,budget:S.budget,money:S.money,decisions:S.decisions,meetings:S.meetings}[col]||[];const doc=list.find(x=>x.id===id);if(!doc)return;
     const box=b.closest('.gedit'),F=GSPEC[col](doc),upd={};let bad='',logoFile=null;
     for(const f of F){const el=box.querySelector('#ge-'+f.k.replace(/[^a-zA-Z0-9_-]/g,c=>'_'+c.charCodeAt(0)));if(!el&&f.t!=='helpers')continue;const raw=el&&'value' in el?el.value:'';
       if(f.t==='owner'){const p=pick(raw);Object.assign(upd,p);if(lc(p.ownerEmail)!==lc(doc.ownerEmail)){upd.notifiedOwner=''}}
@@ -1882,6 +2160,9 @@ document.addEventListener('click',e=>{
     if(col==='tasks'){upd.due=isDate(upd.dueDate)?'':(doc.due&&!isDate(doc.dueDate)?doc.due:'Da definire')}
     if(col==='outbox'){upd.status='programmata';upd.error=''}
     if(col==='metrics'&&!upd.values)upd.values={};
+    if(col==='products'&&'name' in upd&&!upd.name){showNote('Il nome non può essere vuoto.');return}
+    if(col==='money'&&!(upd.amount>0)){showNote("Serve un importo maggiore di zero.");return}
+    if(col==='decisions'&&upd.status==='Decisa'&&doc.status!=='Decisa'){upd.decidedAt=Date.now();upd.decidedByName=whoName()}
     upd.updatedAt=Date.now();b.textContent='Salvo…';
     guard(async()=>{if(col==='pending'&&normCity(upd.city)!==normCity(doc.city)){const c=upd.city?await geocode(upd.city):null;upd.lat=c?c[0]:null;upd.lng=c?c[1]:null;if(upd.city&&!c)showNote('Non trovo "'+upd.city+'" sul globo. Prova a scriverla meglio.')}
       if(logoFile)upd.logo=await logoOf(logoFile);
@@ -1893,7 +2174,7 @@ document.addEventListener('click',e=>{
   if(act==='clsdel'){const D=S.clsDraft||JSON.parse(JSON.stringify(classes()));delete D[id];S.clsDraft=D;fill();return}
   if(act==='clscancel'){S.clsDraft=null;fill();return}
   if(act==='clssave'&&S.isAdmin){const D=S.clsDraft;if(!D)return;if(!D.B){showNote('La classe B non si può togliere.');return}
-    Object.keys(D).forEach(k=>{D[k].areas=SITE_AREAS.map(a=>a[0]).filter(a=>(D[k].areas||[]).includes(a));D[k].name=String(D[k].name||k).slice(0,40);D[k].partner=!!D[k].partner});
+    Object.keys(D).forEach(k=>{D[k].areas=SITE_AREAS.map(a=>a[0]).filter(a=>(D[k].areas||[]).includes(a));D[k].name=String(D[k].name||k).slice(0,40);D[k].known=SITE_AREAS.map(a=>a[0]);D[k].partner=!!D[k].partner});
     guard(async()=>{await S.db.collection('config').doc('levels').set({map:D,updatedAt:Date.now(),updatedBy:S.email});S.clsDraft=null;fill();showNote('Classi salvate. Chi è collegato vede le modifiche al prossimo caricamento.')});return}
   if(act==='cbpreview'){S.preview={partnerId:id};location.hash='#collab';setTimeout(()=>{updateChrome();render()},30);return}
   if(act==='endpreview'){e.preventDefault();S.preview=null;const lg=document.querySelector('header.top .logo');if(lg)lg.dataset.k='';location.hash='#collab';updateChrome();render();return}
@@ -1902,6 +2183,18 @@ document.addEventListener('click',e=>{
   if(act==='delcb'){conf('cb:'+id,()=>S.db.collection('collabs').doc(id).delete());return}
   if(act==='cbnext'){const c=S.collabs.find(x=>x.id===id);if(!c)return;const i=CSTAGES.indexOf(c.stage||'Idea');if(i<0||i>=CSTAGES.length-1)return;guard(()=>S.db.collection('collabs').doc(id).update({stage:CSTAGES[i+1],updatedAt:Date.now()}));return}
   if(act==='stf'){S.stF[b.dataset.f]=b.dataset.k;fill();return}
+  if(act==='gdel'){const col=b.dataset.col;if(!['products','budget','money','decisions','meetings'].includes(col))return;conf(col+':'+id,()=>S.db.collection(col).doc(id).delete());return}
+  if(act==='prf'){S.prF=b.dataset.k;fill();return}
+  if(act==='mnf'){S.mnF=b.dataset.k;fill();return}
+  if(act==='dcf'){S.dcF=b.dataset.k;fill();return}
+  if(act==='prnext'){const p=S.products.find(x=>x.id===id);if(!p)return;const i=PSTAGES.indexOf(p.stage||'Idea');if(i<0||i>=PSTAGES.length-1)return;guard(()=>S.db.collection('products').doc(id).update({stage:PSTAGES[i+1],updatedAt:Date.now()}));return}
+  if(act==='prseed'){if(S.products.length)return;guard(async()=>{const bt=S.db.batch();PSEED.forEach(p=>bt.set(S.db.collection('products').doc(),{...p,owner:'Da assegnare',ownerEmail:'',byName:whoName(),createdAt:Date.now()}));await bt.commit()});return}
+  if(act==='mnpaid'){guard(()=>S.db.collection('money').doc(id).update({status:'Rimborsata',refundedAt:Date.now(),updatedAt:Date.now()}));return}
+  if(act==='dcdecide'){S.gedit='decisions:'+id;S.gdraft={status:'Decisa'};fill();const el=document.querySelector(`.gedit[data-gid="${CSS.escape(id)}"] [data-gf="outcome"]`);if(el)el.focus();return}
+  if(act==='dcimport'){if(S.decisions.length)return;guard(async()=>{const bt=S.db.batch();OPEN.forEach((t,i)=>bt.set(S.db.collection('decisions').doc(),{title:t,status:'Aperta',owner:'Da assegnare',ownerEmail:'',byName:whoName(),createdAt:Date.now()+i}));await bt.commit();showNote('Decisioni importate. Ora puoi dire chi decide e entro quando.')});return}
+  if(act==='mncsv'){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['data','tipo','cosa','voce','importo','chi','stato','prodotto','ricevuta','nota'],...[...S.money].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(m=>[m.date,m.type||'uscita',m.desc,m.category,String(amtOf(m)).replace('.',','),m.who,m.type==='entrata'?'':m.status,m.product,m.receipt,m.note])];
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv;charset=utf-8'}));a.download='nokap-budget-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();return}
+  if(act==='chnew'){S.prefChannel=b.dataset.k;location.hash='#testi';return}
   if(act==='delst'){conf('st:'+id,()=>S.db.collection('strategies').doc(id).delete());return}
   if(act==='calnav'){const k=b.dataset.k,d=+b.dataset.d;if(!d){S.cal[k]=null}else{const cur=S.cal[k]||ymd(new Date()).slice(0,7);const [Y,M]=cur.split('-').map(Number);const n=new Date(Y,M-1+d,1,12);S.cal[k]=ymd(n).slice(0,7)}fill();return}
   if(act==='calgo'){const col=b.dataset.col;if(!col||!id)return;if(col==='drafts'){location.hash='#testi';return}
@@ -1978,11 +2271,18 @@ document.addEventListener('submit',async e=>{const f=e.target;
       if(ems.length){const n=await syncPartner({id:ref.id,name,emails:ems});if(n)showNote('Accessi partner attivati per '+ems.join(', ')+'.')}});
     f.reset();$('cb-add').open=false;fill()}
   if(f.id==='stform'){e.preventDefault();const title=$('st-title').value.trim();if(!title)return;
-    await guard(()=>S.db.collection('strategies').add({title,tipo:$('st-tipo').value,metodo:$('st-metodo').value.trim(),orizz:$('st-orizz').value,status:$('st-status').value,desc:$('st-desc').value,goal:$('st-goal').value.trim(),measure:$('st-measure').value.trim(),byName:whoName(),createdAt:Date.now()}));
+    await guard(()=>S.db.collection('strategies').add({title,tipo:$('st-tipo').value,metodo:$('st-metodo').value.trim(),orizz:$('st-orizz').value,status:$('st-status').value,channel:($('st-channel')||{}).value||'',desc:$('st-desc').value,goal:$('st-goal').value.trim(),measure:$('st-measure').value.trim(),byName:whoName(),createdAt:Date.now()}));
     f.reset();$('st-add').open=false;fill()}
   if(f.id==='evform'){e.preventDefault();const title=$('ev-title').value.trim(),date=$('ev-date').value;if(!title||!isDate(date))return;
     await guard(()=>S.db.collection('events').add({title,kind:$('ev-kind').value,status:$('ev-status').value,date,time:$('ev-time').value,city:$('ev-city').value.trim(),place:$('ev-place').value.trim(),...pick($('ev-owner').value),helpers:readMulti('ev-helpers'),note:$('ev-note').value.trim(),link:'',createdByName:whoName(),createdAt:Date.now()}));
     f.reset();$('ev-add').open=false;S.cal.ev=date.slice(0,7);fill()}
+  if(f.id==='chmkform'){e.preventDefault();const sc=S.mkScale,dt=$('chmk-date').value;if(!isDate(dt)){showNote('Scegli una data del periodo.');return}
+    const per=periodOf(sc,dt),vals={};let bad='';
+    f.querySelectorAll('[data-chmk]').forEach(i=>{if(i.value.trim()==='')return;const n=parseNum(i.value);if(n==null)bad=i.dataset.chmk;else vals[i.dataset.chmk]=n});
+    if(bad){showNote('Valore non valido per "'+bad+'".');return}if(!Object.keys(vals).length){showNote('Inserisci almeno un valore.');return}
+    const idd=sc+'_'+per,old=S.metrics.find(m=>m.id===idd);
+    await guard(()=>S.db.collection('metrics').doc(idd).set({scale:sc,period:per,values:{...((old&&old.values)||{}),...vals},note:(old&&old.note)||'',byName:whoName(),updatedAt:Date.now()}));
+    f.reset();$('chmk-date').value=dt;fill();showNote('Dati salvati per '+periodLabel(sc,per)+'.')}
   if(f.id==='mkform'){e.preventDefault();const sc=$('mk-scale').value,dt=$('mk-date').value;if(!isDate(dt)){showNote('Scegli una data del periodo.');return}
     const per=periodOf(sc,dt),vals={};let bad='';
     document.querySelectorAll('[data-mk]').forEach(i=>{if(i.value.trim()==='')return;const n=parseNum(i.value);if(n==null)bad=i.dataset.mk;else vals[i.dataset.mk]=n});
@@ -2020,6 +2320,27 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
   if(t.closest('#gf-reset')){const em=$('gf-email').value.trim();if(!em){gfMsg('Scrivi prima la tua email.');return}try{await firebase.auth().sendPasswordResetEmail(em,vUrl());gfMsg('Se l\'email ha un accesso, ti è arrivato il link per scegliere una nuova password.',true)}catch(err){gfMsg(AUTH_ERR[err.code]||'Non riesco a mandare l\'email. Riprova.')}return}
   if(t.closest('#gv-resend')){const u=firebase.auth().currentUser;if(!u)return;try{await u.sendEmailVerification(vUrl());$('gate-p').textContent='Email rimandata a '+u.email+'. Apri il link, poi premi "Ho confermato".'}catch(err){$('gate-p').textContent=AUTH_ERR[err.code]||'Non riesco a rimandare l\'email. Riprova tra poco.'}return}
   if(t.closest('#gv-done')){const u=firebase.auth().currentUser;if(!u)return;await u.reload();if(firebase.auth().currentUser.emailVerified){await u.getIdToken(true);location.reload()}else $('gate-p').textContent='Non risulta ancora confermata. Apri il link nell\'email che ti abbiamo mandato (anche nella posta indesiderata), poi riprova.';return}
+});
+document.addEventListener('submit',async e=>{const f=e.target;
+  if(f.id==='prform'){e.preventDefault();const name=$('pr-name').value.trim();if(!name)return;const tp=$('pr-tp').value.trim();if(tp&&!safeUrl(tp)){$('pr-tp').setCustomValidity('Serve un link che inizia con https://');$('pr-tp').reportValidity();return}
+    const num=id=>{const v=$(id).value.trim();return v===''?null:parseNum(v)};
+    await guard(()=>S.db.collection('products').add({name,code:$('pr-code').value.trim(),stage:$('pr-stage').value,use:$('pr-use').value,...pick($('pr-owner').value),supplier:$('pr-sup').value.trim(),techpack:safeUrl(tp),qty:num('pr-qty'),unitCost:num('pr-cost'),price:num('pr-price'),note:$('pr-note').value.trim(),byName:whoName(),createdAt:Date.now()}));
+    f.reset();$('pr-add').open=false;fill()}
+  if(f.id==='bgform'){e.preventDefault();const name=$('bg-name').value.trim(),amt=parseNum($('bg-amt').value);if(!name||amt==null){showNote('Scrivi la voce e un importo valido.');return}
+    await guard(()=>S.db.collection('budget').add({name,amount:amt,note:$('bg-note').value.trim(),byName:whoName(),createdAt:Date.now()}));f.reset();$('bg-add').open=false;fill()}
+  if(f.id==='mnform'){e.preventDefault();const desc=$('mn-desc').value.trim(),amt=parseNum($('mn-amt').value),date=$('mn-date').value,rec=$('mn-rec').value.trim();
+    if(!desc||!isDate(date))return;if(amt==null||amt<=0){showNote("Serve un importo maggiore di zero.");return}if(rec&&!safeUrl(rec)){$('mn-rec').setCustomValidity('Serve un link che inizia con https://');$('mn-rec').reportValidity();return}
+    const type=$('mn-type').value;let cat=$('mn-cat').value;if(type==='entrata'&&!ICATS.includes(cat))cat='Altre entrate';if(type==='uscita'&&ICATS.includes(cat))cat='Altro';
+    await guard(()=>S.db.collection('money').add({type,date,desc,amount:Math.round(amt*100)/100,category:cat,who:$('mn-who').value.trim(),status:type==='entrata'?'':$('mn-status').value,product:$('mn-prod').value.trim(),receipt:safeUrl(rec),byName:whoName(),byEmail:S.email,createdAt:Date.now()}));
+    const keep=$('mn-type').value;f.reset();$('mn-type').value=keep;$('mn-date').value=date;$('mn-who').value=S.myName||'';fill();showNote('Salvato.')}
+  if(f.id==='dcform'){e.preventDefault();const title=$('dc-title').value.trim();if(!title)return;const dd=$('dc-date').value;
+    await guard(()=>S.db.collection('decisions').add({title,status:'Aperta',...pick($('dc-owner').value),dueDate:isDate(dd)?dd:null,context:$('dc-ctx').value,byName:whoName(),createdAt:Date.now()}));f.reset();$('dc-add').open=false;S.dcF='Aperta';fill()}
+  if(f.id==='mtform'){e.preventDefault();const title=$('mt-title').value.trim(),date=$('mt-date').value;if(!title||!isDate(date))return;
+    await guard(()=>S.db.collection('meetings').add({title,date,time:$('mt-time').value,place:$('mt-place').value.trim(),helpers:readMulti('mt-people'),agenda:$('mt-agenda').value,notes:'',byName:whoName(),createdAt:Date.now()}));f.reset();$('mt-add').open=false;fill()}
+  if(f.dataset&&f.dataset.mtdec){e.preventDefault();const t=f.elements.t.value.trim();if(!t)return;
+    await guard(()=>S.db.collection('decisions').add({title:t,status:'Decisa',outcome:t,owner:'Da assegnare',ownerEmail:'',meetingId:f.dataset.mtdec,decidedAt:Date.now(),decidedByName:whoName(),byName:whoName(),createdAt:Date.now()}));f.reset();fill()}
+  if(f.dataset&&f.dataset.mttask){e.preventDefault();const t=f.elements.t.value.trim();if(!t)return;const dd=f.elements.d.value;
+    await guard(()=>S.db.collection('tasks').add({title:t,area:'dir',...pick(f.elements.o.value),dueDate:isDate(dd)?dd:null,due:isDate(dd)?'':'Da definire',status:'todo',meetingId:f.dataset.mttask,createdAt:Date.now()}));f.reset();fill();showNote('Attività creata: la trovi anche in Attività.')}
 });
 document.addEventListener('submit',async e=>{if(e.target.id!=='gate-form')return;e.preventDefault();
   const em=$('gf-email').value.trim(),pw=$('gf-pass').value;if(!em||!pw){gfMsg('Scrivi email e password.');return}
@@ -2059,6 +2380,11 @@ function startData(){
   const levSig=()=>JSON.stringify(effClass());let mySig=levSig();
   unsubs.push(S.db.collection('config').doc('levels').onSnapshot(s=>{S.levels=s.exists?s.data():null;if(!s.exists&&S.isAdmin){S.db.collection('config').doc('levels').set({map:DEFAULT_CLASSES,updatedAt:Date.now(),updatedBy:S.email}).catch(()=>{})}if(!S.isAdmin&&levSig()!==mySig){location.reload();return}mySig=levSig();updateChrome();fill()},()=>{}));
   sub('suppliers',S.db.collection('suppliers'),'fornitori');
+  sub('products',S.db.collection('products'),'prodotti','budget');
+  sub('budget',S.db.collection('budget'),'budget');
+  sub('money',S.db.collection('money'),'budget');
+  sub('decisions',S.db.collection('decisions'),'decisioni','home');
+  sub('meetings',S.db.collection('meetings'),'decisioni');
   if(canSee('fornitori')&&!isPartnerView()){sub('mailtpl',S.db.collection('mailtpl'));sub('outbox',S.db.collection('outbox').orderBy('sendAt','desc').limit(150))}else{skip('mailtpl');skip('outbox')}
   sub('refitems',S.db.collection('refitems'),'moodboard');
   sub('pending',S.db.collection('pending'),'dove');
