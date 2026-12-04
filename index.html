@@ -2363,10 +2363,16 @@ async function importSeed(){
 let unsubs=[];
 function startData(){
   const timer=setTimeout(()=>{if(!S.loaded.tasks)showNote('I dati non sono ancora raggiungibili. Controlla la connessione: la pagina si aggiorna da sola.')},10000);
-  const onErr=e=>{clearTimeout(timer);showNote(e&&e.code==='permission-denied'?'Non hai accesso ad alcuni dati. Se ti serve, chiedi a Gabriele o Lorenzo.':'Collegamento ai dati interrotto. Ricarica la pagina.')};
+  // Se un permesso manca (es. regole appena pubblicate, ci mettono fino a qualche minuto), riprova da solo
+  // e dice quale raccolta è bloccata, così si capisce subito cosa sistemare.
+  const tries={};
+  const onErr=(name,start)=>e=>{clearTimeout(timer);console.warn('NoKap HQ: errore su',name,e&&e.code);
+    if(e&&e.code==='permission-denied'){tries[name]=(tries[name]||0)+1;if(tries[name]<=4){setTimeout(start,15000*tries[name]);return}
+      showNote('Non hai accesso ad alcuni dati ('+name+'). Se ti serve, chiedi a Gabriele o Lorenzo.')}
+    else showNote('Collegamento ai dati interrotto. Ricarica la pagina.')};
   const toList=s=>s.docs.map(d=>({id:d.id,...d.data()}));
   const skip=name=>{S[name]=[];S.loaded[name]=true};
-  const sub=(name,q,...areas)=>{if(areas.length&&!canSee(...areas)){skip(name);return}unsubs.push(q.onSnapshot({includeMetadataChanges:false},s=>{S[name]=toList(s);S.loaded[name]=true;if(name==='tasks'){clearTimeout(timer);showNote('')}fill()},onErr))};
+  const sub=(name,q,...areas)=>{if(areas.length&&!canSee(...areas)){skip(name);return}const start=()=>unsubs.push(q.onSnapshot({includeMetadataChanges:false},s=>{S[name]=toList(s);S.loaded[name]=true;if(name==='tasks'){clearTimeout(timer);showNote('')}fill()},onErr(name,start)));start()};
   if(!canSee('attivita','scadenze','home'))clearTimeout(timer);
   sub('tasks',S.db.collection('tasks'),'attivita','scadenze','home');
   sub('links',S.db.collection('links'),'link');
