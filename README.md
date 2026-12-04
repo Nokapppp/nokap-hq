@@ -1,6 +1,6 @@
 # NoKap HQ
 
-La home del team NoKap: https://nokapppp.github.io/nokap-hq/ (prima su https://nokapmngmt.netlify.app)
+La home del team NoKap: https://nokapppp.github.io/nokap-hq/
 
 - `index.html` – il sito (attività, scadenze, testi & editoria, caricamento file su Drive, moodboard, link, brand kit, team).
 - `firebase-config.js` – collegamento al progetto Firebase `nokap-hq` (valori pubblici, non password).
