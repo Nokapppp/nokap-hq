@@ -1,6 +1,6 @@
 # NoKap HQ
 
-La home del team NoKap: https://nokapmngmt.netlify.app
+La home del team NoKap: https://nokapppp.github.io/nokap-hq/ (prima su https://nokapmngmt.netlify.app)
 
 - `index.html` – il sito (attività, scadenze, testi & editoria, caricamento file su Drive, moodboard, link, brand kit, team).
 - `firebase-config.js` – collegamento al progetto Firebase `nokap-hq` (valori pubblici, non password).
@@ -8,4 +8,4 @@ La home del team NoKap: https://nokapmngmt.netlify.app
 - `seed.json` – dati iniziali.
 - `GUIDA.md` – come è stato configurato tutto.
 
-Ogni modifica caricata qui va online da sola su Netlify.
+Il sito è pubblicato con GitHub Pages (Settings → Pages → branch main, cartella /): ogni modifica caricata qui va online da sola in 1–2 minuti. Il dominio nokapppp.github.io è tra i Domini autorizzati di Firebase Authentication.
