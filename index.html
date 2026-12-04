@@ -360,6 +360,8 @@ a.refl{display:contents}
 .supchk{display:flex;flex-direction:column;gap:5px;max-height:170px;overflow:auto;border:1px solid var(--line);padding:8px;background:rgba(255,255,255,.5)}
 .supchk label{display:flex;gap:8px;font-size:13px;align-items:center}
 .supchk small{color:var(--mute)}
+.schprod{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.schprod .chip small{opacity:.6;margin-left:2px}
+.schbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .ob{display:grid;grid-template-columns:130px minmax(180px,1.4fr) minmax(200px,2fr) 100px 28px;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);min-width:720px}
 .ob:last-child{border-bottom:0}
 .ob .st-programmata{color:var(--red);font-weight:700;font-size:12px}
@@ -600,7 +602,7 @@ const APPROVER='Gabriele Caponnetto';
 
 const S={tasks:[],links:[],refs:[],drafts:[],deadlines:[],uploads:[],drop:{},drive:{},
   loaded:{tasks:false,links:false,refs:false,drafts:false,deadlines:false,uploads:false,suppliers:false,mailtpl:false,outbox:false,refitems:false,pending:false,events:false,metrics:false,strategies:false,collabs:false,notes:false},
-  db:null,user:null,me:null,editingMember:null,reassigning:null,editingTask:null,editingCity:null,gedit:null,events:[],metrics:[],strategies:[],collabs:[],notes:[],ntF:'tutte',clsDraft:null,cbF:{tipo:'',owner:''},stF:{tipo:'',metodo:'',orizz:''},cal:{},mkScale:'settimana',gdraft:null,pending:[],globeMode:'italia',editingBrand:false,editingSupplier:null,editingTpl:null,scheduling:null,supCat:'all',supReg:'',suppliers:[],mailtpl:[],outbox:[],refitems:[],brandkit:null,myCanBrand:false,email:'',myName:'',isAdmin:false,members:[],token:null,tokenAt:0,names:{},canWrite:true,
+  db:null,user:null,me:null,editingMember:null,reassigning:null,editingTask:null,editingCity:null,gedit:null,events:[],metrics:[],strategies:[],collabs:[],notes:[],ntF:'tutte',clsDraft:null,cbF:{tipo:'',owner:''},stF:{tipo:'',metodo:'',orizz:''},cal:{},mkScale:'settimana',gdraft:null,pending:[],globeMode:'italia',editingBrand:false,editingSupplier:null,editingTpl:null,scheduling:null,supCat:'all',supReg:'',supProd:'',schedProd:'',schedSel:new Set(),suppliers:[],mailtpl:[],outbox:[],refitems:[],brandkit:null,myCanBrand:false,email:'',myName:'',isAdmin:false,members:[],token:null,tokenAt:0,names:{},canWrite:true,
   taskFilter:'all',refFilter:'all',draftFilter:'attivi',editingLink:null,editingDraft:null,reviewing:null,openBody:{},confirmDel:null,busy:false};
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -648,6 +650,8 @@ const ownerVal=t=>{if(t.ownerEmail)return '@'+t.ownerEmail;const m=S.members.fin
 const mine=t=>S.email&&(lc(t.ownerEmail)===S.email||(t.helpers||[]).some(h=>lc(h.email)===S.email));
 const LOCS=['Online','Firenze','Milano','Roma'];
 const REGIONS=['Online','Toscana','Lombardia','Lazio','Piemonte','Veneto','Emilia-Romagna','Liguria','Campania','Puglia','Sicilia','Sardegna','Marche','Umbria','Abruzzo','Calabria','Trentino-Alto Adige','Friuli-Venezia Giulia','Basilicata','Molise',"Valle d'Aosta",'Estero'];
+const prodsOf=s=>Array.isArray(s.products)?s.products.filter(Boolean):[];
+const allProds=()=>[...new Set(S.suppliers.flatMap(prodsOf))].sort((a,b)=>a.localeCompare(b,'it'));
 const SCATS=['Stampa e serigrafia','Ricamo','Capi base e tessuti','Produzione capi','Etichette e packaging','Foto e video','Grafica','Location ed eventi','Spedizioni','Altro'];
 const SSTATUS=['Da contattare','Contattato','In trattativa','Attivo','Scartato'];
 const SCLASS={'In trattativa':'s-trattativa','Attivo':'s-attivo','Scartato':'s-scartato'};
@@ -951,11 +955,12 @@ function viewRef(id){const r=S.refs.find(x=>x.id===id);
       <div class="sec-head" style="margin-top:44px"><h2>Link</h2></div>
       <div class="panel" id="ri-links"></div></section>`}
 function viewSuppliers(){
-  return `${head('Chi ci produce, stampa, spedisce','Fornitori','Divisi per regione e oggetto. Da una bozza approvata puoi programmare email preimpostate ai fornitori.')}
+  return `${head('Chi ci produce, stampa, spedisce','Fornitori','Divisi per regione, oggetto e prodotto. Da una bozza approvata puoi programmare email preimpostate ai fornitori, scegliendo a chi mandarle.')}
     <section><details class="addbox" id="sup-add"><summary class="btn ghost">Aggiungi fornitore</summary>
       <form class="form" id="supform">
         <label class="wide" for="sp-name">Nome<input id="sp-name" required maxlength="100" placeholder="Es. Serigrafia Rossi"></label>
         <label for="sp-cat">Oggetto<select id="sp-cat">${optsOf(SCATS,'Stampa e serigrafia')}</select></label>
+        <label for="sp-prod">Prodotti<input id="sp-prod" maxlength="120" list="sp-prodlist" placeholder="Es. Balaclava, Felpe"><datalist id="sp-prodlist">${allProds().map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>
         <label for="sp-reg">Regione<select id="sp-reg">${optsOf(REGIONS,'Toscana')}</select></label>
         <label for="sp-city">Città<input id="sp-city" maxlength="60" placeholder="Es. Prato (vuoto se online)"></label>
         <label class="wide" for="sp-url">Sito o link<input id="sp-url" type="url" placeholder="https://…"></label>
@@ -972,12 +977,16 @@ function viewSuppliers(){
       <div id="tplwrap"></div></section>
     <section><div class="sec-head"><h2>Email programmate</h2><span class="note">Partono da nokapmerch@gmail.com · controllo ogni 15 minuti</span></div>
       <div class="panel" id="outlist"></div></section>`}
+const schList=sups=>sups.filter(s=>!S.schedProd||(S.schedProd==='-'?!prodsOf(s).length:prodsOf(s).includes(S.schedProd))).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+const schCount=()=>{const n=[...S.schedSel].filter(id=>S.suppliers.some(s=>s.id===id&&s.email)).length;return n?n+(n===1?' fornitore selezionato':' fornitori selezionati'):'Nessun fornitore selezionato'};
 function schedPanel(d){const sups=S.suppliers.filter(s=>s.email&&s.status!=='Scartato');
   const dt=new Date(Date.now()+3600e3);dt.setMinutes(0,0,0);const def=new Date(dt.getTime()-dt.getTimezoneOffset()*6e4).toISOString().slice(0,16);
   if(!S.mailtpl.length)return `<div class="sched"><span class="note">Crea prima un modello email nella pagina <a href="#fornitori" class="linkish dark">Fornitori</a>.</span></div>`;
   if(!sups.length)return `<div class="sched"><span class="note">Nessun fornitore con email. Aggiungili nella pagina <a href="#fornitori" class="linkish dark">Fornitori</a>.</span></div>`;
   return `<div class="sched"><label class="note" for="sc-tpl">Modello<select id="sc-tpl">${S.mailtpl.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select></label>
-    <div class="supchk">${sups.map(s=>`<label><input type="checkbox" value="${esc(s.id)}"> ${esc(s.name)} <small>${esc(s.category||'')} · ${esc(s.city||s.region||'')}</small></label>`).join('')}</div>
+    <div class="schprod"><span class="note">Prodotto</span>${[['','Tutti'],...allProds().map(x=>[x,x]),...(sups.some(x=>!prodsOf(x).length)?[['-','Senza prodotto']]:[])].map(([k,l])=>`<button class="chip ${S.schedProd===k?'on':''}" data-act="schprod" data-k="${esc(k)}" type="button">${esc(l)} <small>${k===''?sups.length:k==='-'?sups.filter(x=>!prodsOf(x).length).length:sups.filter(x=>prodsOf(x).includes(k)).length}</small></button>`).join('')}</div>
+    <div class="schbar"><button class="linkish dark" data-act="schall" type="button">Seleziona tutti quelli in lista</button><button class="linkish" data-act="schnone" type="button">Deseleziona tutti</button><span class="note" id="schcount">${schCount()}</span></div>
+    <div class="supchk">${schList(sups).map(s=>`<label><input type="checkbox" value="${esc(s.id)}" ${S.schedSel.has(s.id)?'checked':''}> ${esc(s.name)} <small>${esc(prodsOf(s).join(', ')||s.category||'')} · ${esc(s.city||s.region||'')}</small></label>`).join('')||'<span class="note">Nessun fornitore con email per questo prodotto.</span>'}</div>
     <label class="note" for="sc-when">Invio il<input id="sc-when" type="datetime-local" value="${def}"></label>
     <div class="acts"><button class="btn sm" data-act="dschedgo" data-id="${esc(d.id)}" type="button">Programma invio</button><button class="linkish" data-act="dschedx" type="button">Annulla</button></div></div>`}
 const EKINDS=['Pop-up','Listening party','Serata','Sticker drop','Shooting','Incontro','Altro'];
@@ -1475,12 +1484,13 @@ function fillExtra(r){
   if($('suplist')){
     const cats=[...new Set(S.suppliers.map(s=>s.category).filter(Boolean))];
     set('supfilters',[['all','Tutti'],...SCATS.filter(c=>cats.includes(c)).map(c=>[c,c])].map(([k,l])=>`<button class="chip ${S.supCat===k?'on':''}" data-act="supcat" data-k="${esc(k)}" type="button">${esc(l)}</button>`).join('')+
-      `<select class="osel" id="supreg" aria-label="Filtra per regione" style="margin-left:8px">${optsOf(REGIONS.filter(x=>S.suppliers.some(s=>s.region===x)),S.supReg,'Tutte le regioni')}</select>`);
-    let L=S.suppliers.filter(s=>(S.supCat==='all'||s.category===S.supCat)&&(!S.supReg||s.region===S.supReg));
+      `<select class="osel" id="supreg" aria-label="Filtra per regione" style="margin-left:8px">${optsOf(REGIONS.filter(x=>S.suppliers.some(s=>s.region===x)),S.supReg,'Tutte le regioni')}</select>`+
+      (allProds().length?`<select class="osel" id="supprod" aria-label="Filtra per prodotto" style="margin-left:8px">${optsOf(allProds(),S.supProd,'Tutti i prodotti')}</select>`:''));
+    let L=S.suppliers.filter(s=>(S.supCat==='all'||s.category===S.supCat)&&(!S.supReg||s.region===S.supReg)&&(!S.supProd||prodsOf(s).includes(S.supProd)));
     const byReg={};L.forEach(s=>{(byReg[s.region||'Altro']=byReg[s.region||'Altro']||[]).push(s)});
     const regs=REGIONS.filter(x=>byReg[x]).concat(Object.keys(byReg).filter(x=>!REGIONS.includes(x)));
     set('suplist',!S.loaded.suppliers?'<div class="empty">Carico i fornitori…</div>':!L.length?'<div class="empty">Nessun fornitore. Aggiungine uno con il tasto qui sopra.</div>':regs.map(rg=>`<div class="sec-head" style="margin:26px 0 10px"><h2 style="font-size:13px">${esc(rg)}</h2><span class="note">${byReg[rg].length}</span></div><div class="panel">${byReg[rg].sort((a,b)=>(a.category||'').localeCompare(b.category||'')||(a.name||'').localeCompare(b.name||'')).map(s=>{const u=safeUrl(s.url),ck='sp:'+s.id;
-      return `<div class="sup"><span class="nm">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s.name)}</a>`:esc(s.name)}<small>${esc(s.category||'')}${s.note?' · '+esc(s.note):''}</small></span>
+      return `<div class="sup"><span class="nm">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s.name)}</a>`:esc(s.name)}<small>${esc(s.category||'')}${prodsOf(s).length?' · <b>'+esc(prodsOf(s).join(', '))+'</b>':''}${s.note?' · '+esc(s.note):''}</small></span>
         <span class="note">${esc(s.city||(s.region==='Online'?'Online':''))}</span>
         <span class="note" style="word-break:break-all">${s.contact?esc(s.contact)+'<br>':''}${s.email?esc(s.email):''}${s.phone?'<br>'+esc(s.phone):''}</span>
         <span class="spill ${SCLASS[s.status]||''}">${esc(s.status||'Da contattare')}</span>
@@ -1798,6 +1808,8 @@ document.addEventListener('change',e=>{
   if(e.target.id==='st-fmetodo'){S.stF.metodo=e.target.value;fill()}
   if(e.target.id==='st-forizz'){S.stF.orizz=e.target.value;fill()}
   if(e.target.id==='supreg'){S.supReg=e.target.value;fill()}
+  if(e.target.id==='supprod'){S.supProd=e.target.value;fill()}
+  if(e.target.closest&&e.target.closest('.supchk')&&e.target.type==='checkbox'){e.target.checked?S.schedSel.add(e.target.value):S.schedSel.delete(e.target.value);const c=$('schcount');if(c)c.textContent=schCount()}
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id;
@@ -1884,7 +1896,7 @@ document.addEventListener('click',e=>{
     guard(async()=>{await S.db.collection('config').doc('brandkit').set(data);S.editingBrand=false;fill();showNote('Brand kit salvato.')});return}
   if(act==='supcat'){S.supCat=b.dataset.k;fill();return}
   if(act==='spedit'){const s=S.suppliers.find(x=>x.id===id);if(!s)return;S.editingSupplier=id;const d=$('sup-add');d.open=true;
-    $('sp-name').value=s.name||'';$('sp-cat').value=s.category||SCATS[0];$('sp-reg').value=s.region||'Toscana';$('sp-city').value=s.city||'';$('sp-url').value=s.url||'';$('sp-email').value=s.email||'';$('sp-phone').value=s.phone||'';$('sp-contact').value=s.contact||'';$('sp-status').value=s.status||'Da contattare';$('sp-note').value=s.note||'';
+    $('sp-name').value=s.name||'';$('sp-cat').value=s.category||SCATS[0];$('sp-reg').value=s.region||'Toscana';$('sp-city').value=s.city||'';$('sp-url').value=s.url||'';$('sp-email').value=s.email||'';$('sp-phone').value=s.phone||'';$('sp-contact').value=s.contact||'';$('sp-status').value=s.status||'Da contattare';$('sp-note').value=s.note||'';$('sp-prod').value=prodsOf(s).join(', ');
     $('sp-btn').textContent='Salva modifiche';d.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(act==='spcancel'){S.editingSupplier=null;$('supform').reset();$('sp-btn').textContent='Salva fornitore';$('sup-add').open=false;return}
   if(act==='delsup'){conf('sp:'+id,()=>S.db.collection('suppliers').doc(id).delete());return}
@@ -1893,14 +1905,17 @@ document.addEventListener('click',e=>{
   if(act==='tpcancel'){S.editingTpl=null;fill();return}
   if(act==='deltpl'){conf('tp:'+id,()=>S.db.collection('mailtpl').doc(id).delete());return}
   if(act==='delout'){conf('ob:'+id,()=>S.db.collection('outbox').doc(id).delete());return}
-  if(act==='dsched'){S.scheduling=S.scheduling===id?null:id;fill();return}
+  if(act==='dsched'){S.scheduling=S.scheduling===id?null:id;S.schedSel=new Set();S.schedProd='';fill();return}
+  if(act==='schprod'){S.schedProd=b.dataset.k;fill();return}
+  if(act==='schall'){schList(S.suppliers.filter(s=>s.email&&s.status!=='Scartato')).forEach(s=>S.schedSel.add(s.id));fill();return}
+  if(act==='schnone'){S.schedSel=new Set();fill();return}
   if(act==='dschedx'){S.scheduling=null;fill();return}
   if(act==='dschedgo'&&canApprove()){const d=S.drafts.find(x=>x.id===id),t=S.mailtpl.find(x=>x.id===$('sc-tpl').value);
-    const ids=[...document.querySelectorAll('.supchk input:checked')].map(i=>i.value),when=new Date($('sc-when').value).getTime();
+    const ids=[...S.schedSel].filter(sid=>S.suppliers.some(x=>x.id===sid&&x.email)),when=new Date($('sc-when').value).getTime();
     if(!d||!t)return;if(!ids.length){showNote('Scegli almeno un fornitore.');return}if(!when||isNaN(when)){showNote('Scegli data e ora di invio.');return}
     guard(async()=>{const bt=S.db.batch();ids.forEach(sid=>{const s=S.suppliers.find(x=>x.id===sid);if(!s||!s.email)return;
       bt.set(S.db.collection('outbox').doc(),{to:lc(s.email),toName:s.name,supplierId:s.id,subject:fillTpl(t.subject,s,d),body:fillTpl(t.body,s,d),sendAt:when,status:'programmata',draftId:d.id,draftTitle:d.title,templateName:t.name,createdByName:whoName(),createdAt:Date.now()})});
-      await bt.commit();S.scheduling=null;fill();showNote(ids.length+' email programmate per il '+new Date(when).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.')});return}
+      await bt.commit();S.scheduling=null;S.schedSel=new Set();fill();showNote(ids.length+' email programmate per il '+new Date(when).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.')});return}
 });
 document.addEventListener('submit',async e=>{const f=e.target;
   if(f.id==='riform'){e.preventDefault();if(S.busy)return;const refId=f.dataset.ref,ref=S.refs.find(x=>x.id===refId);const files=[...$('ri-file').files],url=$('ri-url').value.trim(),note=$('ri-note').value.trim();
@@ -1938,7 +1953,7 @@ document.addEventListener('submit',async e=>{const f=e.target;
       f.reset();f.closest('details').open=false;if(city&&!c)showNote('Non trovo "'+city+'" sul globo. Prova a scriverla meglio con "Modifica".')}finally{busy('pd-btn',false)}}
   if(f.id==='supform'){e.preventDefault();const name=$('sp-name').value.trim();if(!name)return;const url=$('sp-url').value.trim();
     if(url&&!safeUrl(url)){$('sp-url').setCustomValidity('Serve un link che inizia con https://');$('sp-url').reportValidity();return}
-    const data={name,category:$('sp-cat').value,region:$('sp-reg').value,city:$('sp-city').value.trim(),url:safeUrl(url),email:lc($('sp-email').value),phone:$('sp-phone').value.trim(),contact:$('sp-contact').value.trim(),status:$('sp-status').value,note:$('sp-note').value.trim(),updatedAt:Date.now()};
+    const data={name,category:$('sp-cat').value,region:$('sp-reg').value,city:$('sp-city').value.trim(),url:safeUrl(url),email:lc($('sp-email').value),phone:$('sp-phone').value.trim(),contact:$('sp-contact').value.trim(),status:$('sp-status').value,note:$('sp-note').value.trim(),products:[...new Set($('sp-prod').value.split(/[,;]/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean).map(x=>x.charAt(0).toUpperCase()+x.slice(1)))].slice(0,12),updatedAt:Date.now()};
     await guard(async()=>{if(S.editingSupplier)await S.db.collection('suppliers').doc(S.editingSupplier).update(data);else await S.db.collection('suppliers').add({...data,createdAt:Date.now(),createdByName:whoName()});
       S.editingSupplier=null;f.reset();$('sp-btn').textContent='Salva fornitore';$('sup-add').open=false})}
   if(f.id==='tplform'){e.preventDefault();if(!canApprove())return;const data={name:$('tp-name').value.trim(),subject:$('tp-subj').value.trim(),body:$('tp-body').value,updatedAt:Date.now(),updatedByName:whoName()};if(!data.name||!data.subject)return;
