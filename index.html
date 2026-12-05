@@ -294,6 +294,9 @@ a.leaf:hover span{text-decoration:underline;text-underline-offset:3px}
 .leaf small{font-size:11.5px;color:var(--mute)}
 .wordmark{display:flex;justify-content:center;padding:20px 22px 0;opacity:.13;filter:grayscale(1) contrast(1.4)}
 .wordmark img{width:min(760px,90%);height:auto}
+.herologo{display:flex;justify-content:center;width:100%;margin:2vh 0 8px}.herologo img{width:min(620px,82%);height:auto}
+body.is-home header.top .logo img{opacity:.13;filter:grayscale(1) contrast(1.4)}
+body.is-home .wordmark{display:none}
 .pagehead::before{content:"";width:1px;height:34px;background:var(--ink);margin-bottom:6px}
 @media (max-width:1240px){.seal{position:relative;right:auto;top:auto;margin:0 auto 2px;width:112px;height:112px}}
 @media (prefers-reduced-motion:reduce){.ticker .run,.seal svg{animation:none}}
@@ -851,6 +854,7 @@ $('overlay').addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false
 function head(lab,title,sub){return `<div class="pagehead"><div class="lab">${lab}</div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div><div id="netnote" class="status-note"></div>`}
 function viewHome(){
   return `<section class="drop">
+      <div class="herologo" aria-hidden="true"><img src="assets/logo_nokap.png" alt=""></div>
       <div class="seal" id="dropseal" aria-hidden="true" hidden><svg viewBox="0 0 132 132"><defs><path id="sealpath" d="M66,66 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"/></defs><circle cx="66" cy="66" r="63" fill="none" stroke="currentColor" stroke-width="1" opacity=".35"/><text><textPath href="#sealpath" textLength="322" lengthAdjust="spacing" id="sealtxt"> </textPath></text></svg><img class="seal-art" src="assets/grafica_tee.png" alt=""></div>
       <div class="lab" id="droplab" hidden>Drop 01</div>
       <div class="t" id="droptitle" hidden></div>
@@ -1961,6 +1965,7 @@ function render(){
   updateChrome();
   const V={prodotti:viewProducts,budget:viewMoney,decisioni:viewDecisions,note:viewNotes,collab:viewCollabs,eventi:viewEvents,marketing:viewMarketing,dove:viewDove,fornitori:viewSuppliers,team:viewTeam,attivita:viewTasks,scadenze:viewDeadlines,testi:viewTexts,file:viewFiles,moodboard:viewMood,link:viewLinks,brand:viewBrand};
   h=V[r]?V[r]():r.startsWith('marketing-')?viewSocial(r.slice(10)):r.startsWith('area-')?viewArea(r.slice(5)):r.startsWith('ref-')?viewRef(r.slice(4)):viewHome();
+  document.body.classList.toggle('is-home',!V[r]&&!/^(marketing-|area-|ref-)/.test(r)&&!isPartnerView());
   $('main').innerHTML=h;window.scrollTo(0,0);S.confirmDel=null;S.editingTask=null;S.gedit=null;S.gdraft=null;S.editingCity=null;S.editingBrand=false;S.editingSupplier=null;S.editingTpl=null;S.scheduling=null;S.editingLink=null;S.editingDraft=null;S.reviewing=null;setMenu(false);fill();showNote();
 }
 let noteMsg='';
