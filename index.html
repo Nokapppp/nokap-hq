@@ -85,7 +85,9 @@ h2{margin:0;font-size:15px;font-weight:700}
 .prog .row{display:flex;justify-content:space-between;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .bar{height:2px;background:var(--line)}
 .bar i{display:block;height:2px;background:var(--ink);width:0;transition:width .5s}
+[hidden]{display:none!important}
 .datebox{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+.dropedit summary{list-style:none;cursor:pointer}.dropedit summary::-webkit-details-marker{display:none}.dropedit[open]{display:flex;flex-direction:column;gap:8px}.dropedit label{display:flex;gap:8px;align-items:center}
 .datebox input{border:0;border-bottom:1px solid var(--ink);background:transparent;padding:4px 0;color:var(--ink)}
 .quick{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:13px;font-weight:700}
 .quick a{display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -599,7 +601,7 @@ body.partner .wordmark{opacity:.5}
 <header class="top">
   <div class="mwrap"><button class="menu-btn" id="menubtn" aria-expanded="false" aria-controls="overlay" type="button"><i></i>Menu</button><a class="notelink" id="notelink" href="#note" hidden>Note</a></div>
   <a class="logo" href="#home" aria-label="NoKap HQ, home"><img src="assets/logo_nokap.png" alt="NoKap" width="160" height="52"></a>
-  <a class="hud" href="#scadenze"><span class="lb">Drop 01</span><span class="lb">/</span><span class="cd" id="hudcd">T da definire</span></a>
+  <a class="hud" id="hud" href="#scadenze" hidden><span class="lb">Drop 01</span><span class="lb">/</span><span class="cd" id="hudcd">T da definire</span></a>
 </header>
 
 <nav class="overlay" id="overlay" aria-label="Menu"></nav>
@@ -849,13 +851,18 @@ $('overlay').addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false
 function head(lab,title,sub){return `<div class="pagehead"><div class="lab">${lab}</div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div><div id="netnote" class="status-note"></div>`}
 function viewHome(){
   return `<section class="drop">
-      <div class="seal" aria-hidden="true"><svg viewBox="0 0 132 132"><defs><path id="sealpath" d="M66,66 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"/></defs><circle cx="66" cy="66" r="63" fill="none" stroke="currentColor" stroke-width="1" opacity=".35"/><text><textPath href="#sealpath" textLength="322" lengthAdjust="spacing">NoKap · Drop 01 · Aspettando la Trap Musicale · </textPath></text></svg><img class="seal-art" src="assets/grafica_tee.png" alt=""></div>
-      <div class="lab">Drop 01 · in riproduzione</div>
-      <div class="t">Aspettando la Trap Musicale</div>
-      <div class="s">Con l'album di Gabriel Tonelli · partenza da Firenze</div>
-      <div class="rule">Stato del drop</div>
-      <div class="prog"><div class="row"><span><span class="big" id="bigcd">Giorno T</span> · <span id="cdtxt">data da definire</span></span><span id="pct">—</span></div><div class="bar"><i id="barfill"></i></div></div>
-      <div class="datebox editonly"><label for="dropdate">Data del drop</label><input type="date" id="dropdate"><button class="linkish" id="savedate" type="button">Salva</button></div>
+      <div class="seal" id="dropseal" aria-hidden="true" hidden><svg viewBox="0 0 132 132"><defs><path id="sealpath" d="M66,66 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"/></defs><circle cx="66" cy="66" r="63" fill="none" stroke="currentColor" stroke-width="1" opacity=".35"/><text><textPath href="#sealpath" textLength="322" lengthAdjust="spacing" id="sealtxt"> </textPath></text></svg><img class="seal-art" src="assets/grafica_tee.png" alt=""></div>
+      <div class="lab" id="droplab" hidden>Drop 01</div>
+      <div class="t" id="droptitle" hidden></div>
+      <div class="s" id="dropsub" hidden></div>
+      <div class="rule">Stato del lavoro</div>
+      <div class="prog"><div class="row"><span id="cdwrap" hidden><span class="big" id="bigcd"></span> · <span id="cdtxt"></span></span><span id="pct">—</span></div><div class="bar"><i id="barfill"></i></div></div>
+      <details class="datebox editonly dropedit"><summary class="linkish">Modifica il drop</summary>
+        <label for="droptitle-in">Titolo<input id="droptitle-in" maxlength="80" placeholder="Es. nome del drop"></label>
+        <label for="dropsub-in">Sottotitolo<input id="dropsub-in" maxlength="120" placeholder="Es. con chi, dove si parte"></label>
+        <label for="dropdate">Data<input type="date" id="dropdate"></label>
+        <button class="linkish" id="savedate" type="button">Salva</button>
+        <span class="note">Vuoto = non compare in Home.</span></details>
       <div class="quick">
         <a href="#attivita">Attività<small id="tl-att">—</small></a>
         <a href="#scadenze">Scadenze<small id="tl-dl">—</small></a>
@@ -882,7 +889,7 @@ function viewHome(){
     </section>
     <section>
       <div class="sec-head" style="justify-content:center"><h2>Decisioni aperte</h2>${allowed('decisioni')?'<a href="#decisioni">Apri Decisioni</a>':''}</div>
-      <div id="homedecs"><div class="decs">${OPEN.map(d=>`<span>${esc(d)}</span>`).join('')}</div></div>
+      <div id="homedecs"><div class="empty">Carico…</div></div>
     </section>`;
 }
 function taskForm(prefArea){
@@ -1299,7 +1306,7 @@ function fillMore(r){
   // home: decisioni
   const hd=$('homedecs');if(hd){const O=S.decisions.filter(d=>(d.status||'Aperta')==='Aperta').sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
     const h=S.loaded.decisions&&S.decisions.length?(O.length?`<div class="hdecs">${O.slice(0,8).map(d=>`<a href="#decisioni">${esc(d.title)}<small>${noOwner(d)?'chi decide: da assegnare':'decide '+esc(d.owner)}${isDate(d.dueDate)?' · entro '+fmtDate(d.dueDate):''}</small></a>`).join('')}</div>`:'<div class="empty">Nessuna decisione aperta.</div>')
-      :`<div class="decs">${OPEN.map(d=>`<span>${esc(d)}</span>`).join('')}</div>${S.loaded.decisions&&S.canWrite&&allowed('decisioni')?'<p style="text-align:center;margin-top:14px"><button class="linkish dark" data-act="dcimport" type="button">Sposta queste decisioni nella sezione Decisioni</button></p>':''}`;
+      :S.loaded.decisions?'<div class="empty">Nessuna decisione aperta.</div>':'<div class="empty">Carico…</div>';
     if(hd.dataset.h!==h){hd.dataset.h=h;hd.innerHTML=h}}
   // prodotti
   if($('prlist')){const dl=$('nk-sups');if(dl){const h=S.suppliers.map(x=>`<option value="${esc(x.name)}">`).join('');if(dl.dataset.h!==h){dl.dataset.h=h;dl.innerHTML=h}}
@@ -1675,7 +1682,7 @@ function uploadsHtml(){
 function countdown(){
   const d=S.drop.date;
   if(isDate(d)){const n=daysTo(d);return {big:n>0?'T-'+n:n===0?'Giorno T':'T+'+(-n),hud:n>0?'T-'+n:n===0?'Giorno T':'Uscito',txt:fmtLong(d)}}
-  return {big:'Giorno T',hud:'T da definire',txt:'data da definire'};
+  return null;
 }
 
 /* ---------- fill sezioni nuove ---------- */
@@ -1848,9 +1855,12 @@ function fillInner(){
   const r=route(),T=S.tasks,open=T.filter(t=>t.status!=='done'),done=T.length-open.length,cd=countdown();
   const set=(id,html)=>{const el=$(id);if(el)el.innerHTML=html};
   const txt=(id,v)=>{const el=$(id);if(el)el.textContent=v};
-  const tk=$('ticker');if(tk){const items=['NoKap HQ','Drop 01 — Aspettando la Trap Musicale',cd.hud==='T da definire'?'Giorno T da definire':cd.hud+' al drop',S.loaded.tasks?open.length+' attività aperte':'',S.loaded.drafts?S.drafts.filter(d=>d.status==='revisione').length+' bozze da approvare':'',S.loaded.tasks?open.filter(noOwner).length+' senza responsabile':'','Firenze'].filter(Boolean);
+  const tk=$('ticker');if(tk){const items=['NoKap HQ',S.drop.title?'Drop 01 — '+S.drop.title:'',cd?cd.hud+' al drop':'',S.loaded.tasks?open.length+' attività aperte':'',S.loaded.drafts?S.drafts.filter(d=>d.status==='revisione').length+' bozze da approvare':'',S.loaded.tasks?open.filter(noOwner).length+' senza responsabile':''].filter(Boolean);
     const one=items.map(t=>`<span>${esc(t)}</span>`).join('');const html=one+one+one+one;if(tk.dataset.h!==html){tk.dataset.h=html;tk.innerHTML=html}}
-  txt('hudcd',cd.hud);txt('bigcd',cd.big);txt('cdtxt',cd.txt);
+  const hide=(id,h)=>{const el=$(id);if(el)el.hidden=h};const dt=(S.drop.title||'').trim(),dsub=(S.drop.subtitle||'').trim();
+  hide('hud',!cd);hide('cdwrap',!cd);if(cd){txt('hudcd',cd.hud);txt('bigcd',cd.big);txt('cdtxt',cd.txt)}
+  hide('dropseal',!dt);hide('droplab',!dt);hide('droptitle',!dt);hide('dropsub',!dsub);txt('droptitle',dt);txt('dropsub',dsub);txt('sealtxt',dt?'NoKap · Drop 01 · '+dt+' · ':' ');
+  const ti=$('droptitle-in');if(ti&&document.activeElement!==ti)ti.value=S.drop.title||'';const si=$('dropsub-in');if(si&&document.activeElement!==si)si.value=S.drop.subtitle||'';
   txt('pct',S.loaded.tasks?`${done}/${T.length} attività fatte`:'—');
   const bf=$('barfill');if(bf)bf.style.width=T.length?(done/T.length*100)+'%':'0';
   const di=$('dropdate');if(di&&document.activeElement!==di)di.value=S.drop.date||'';
@@ -2045,7 +2055,7 @@ document.addEventListener('click',e=>{
         if(n)await b.commit()}
       showNote('Salvato: '+(name||em)+'.')});return}
   const dm=e.target.closest('[data-act="delmember"]');if(dm&&canManageTeam()){const id=dm.dataset.id,key='m:'+id;if(S.confirmDel!==key){S.confirmDel=key;fill();return}S.confirmDel=null;guard(()=>S.db.collection('members').doc(lc(id)).delete());return}
-  if(e.target.id==='savedate'){const v=$('dropdate').value;guard(()=>S.db.doc('config/drop').set({...S.drop,date:v||null}));return}
+  if(e.target.id==='savedate'){const v=$('dropdate').value;guard(()=>S.db.doc('config/drop').set({...S.drop,date:v||null,title:$('droptitle-in').value.trim(),subtitle:$('dropsub-in').value.trim()}));return}
   const b=e.target.closest('[data-act]');if(!b)return;
   const act=b.dataset.act,id=b.dataset.id;
   if(act==='startreassign'){S.reassigning=id;fill();const s=document.querySelector(`select[data-act="reassign"][data-id="${CSS.escape(id)}"]`);if(s)s.focus();return}
