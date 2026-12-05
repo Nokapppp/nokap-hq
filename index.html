@@ -448,6 +448,7 @@ body.partner .wordmark{opacity:.5}
 .cbcard .gedit{padding:10px 0 0;border:0;background:transparent;min-width:0}
 .cbempty{border:1px dashed var(--line);min-height:70px}
 .cboff{margin-top:22px}.cboff summary{cursor:pointer;font-weight:700}
+.stfold{margin-top:10px}.stfold>summary{cursor:pointer;font-weight:700;list-style:none;display:flex;gap:10px;align-items:baseline;padding:14px 16px;border:1px solid var(--line,#ddd);border-radius:10px}.stfold>summary::-webkit-details-marker{display:none}.stfold>summary::before{content:'▸';font-weight:400}.stfold[open]>summary::before{content:'▾'}
 .cbofrow .cbcard{border:0;border-bottom:1px solid var(--line);opacity:.7}
 /* ---- filosofie e strategie ---- */
 .stcols{display:grid;gap:22px;margin-top:14px}.stcols.c2{grid-template-columns:1fr 1fr}.stcols.c1{grid-template-columns:1fr}
@@ -746,7 +747,7 @@ const GSPEC={
   uploads:u=>[{k:'note',l:'Nota',t:'text',v:u.note,w:3}],
   notes:n=>[{k:'title',l:'Titolo',t:'text',v:n.title,w:2},{k:'vis',l:'Chi la vede',t:'select',o:NVIS.filter(v=>v[0]!=='team'||!isPartnerView()),v:n.vis||'io'},{k:'body',l:'Nota',t:'textarea',v:n.body,w:3}],
   collabs:c=>[{k:'name',l:'Con chi',t:'text',v:c.name,w:2},{k:'tipo',l:'Tipo',t:'select',o:CTIPI.map(x=>[x,x]),v:c.tipo},{k:'title',l:'Titolo della collab',t:'text',v:c.title,w:2},{k:'stage',l:'Fase',t:'select',o:[...CSTAGES,...COFF].map(x=>[x,x]),v:c.stage||'Idea'},{k:'prio',l:'Priorità',t:'select',o:CPRIO.map(x=>[x,x]),v:c.prio||'Media'},{k:'owner',l:'Chi la segue',t:'owner',v:ownerVal(c)},{k:'idea',l:"L'idea",t:'textarea',v:c.idea,w:3},{k:'offer',l:'Cosa offriamo',t:'text',v:c.offer,w:3},{k:'ask',l:'Cosa chiediamo',t:'text',v:c.ask,w:3},{k:'city',l:'Città',t:'city',v:c.city},{k:'link',l:'Profilo o link',t:'url',v:c.link,w:2},{k:'contact',l:'Contatto',t:'text',v:c.contact,w:2},{k:'when',l:'Quando',t:'text',v:c.when},{k:'durata',l:'Durata',t:'select',o:CDUR.map(x=>[x,x]),v:c.durata||'Breve periodo'},{k:'logo',l:'Logo del partner',t:'logo',v:c.logo},...(S.isAdmin?[{k:'emails',l:'Account partner (email Google, separate da virgola)',t:'emails',v:(c.emails||[]).join(', '),w:3}]:[])],
-  strategies:s=>[{k:'title',l:'Titolo',t:'text',v:s.title,w:3},{k:'tipo',l:'Tipologia',t:'select',o:STIPI.map(x=>[x,x]),v:s.tipo},{k:'metodo',l:'Metodologia',t:'metodo',v:s.metodo},{k:'channel',l:'Canale',t:'select',o:[['','Tutti i canali'],...SOCIALS.map(c=>[c.name,c.name])],v:s.channel||''},{k:'orizz',l:'Orizzonte',t:'select',o:SORIZZ.map(x=>[x,x]),v:s.orizz},{k:'status',l:'Stato',t:'select',o:SSTATI.map(x=>[x,x]),v:s.status||'Proposta'},{k:'desc',l:"L'idea",t:'textarea',v:s.desc,w:3},{k:'goal',l:'Obiettivo',t:'text',v:s.goal,w:3},{k:'measure',l:'Come la misuriamo',t:'text',v:s.measure,w:3}],
+  strategies:s=>[{k:'title',l:'Titolo',t:'text',v:s.title,w:3},{k:'tipo',l:'Tipologia',t:'select',o:STIPI.map(x=>[x,x]),v:s.tipo},{k:'metodo',l:'Metodologia',t:'metodo',v:s.metodo},{k:'channel',l:'Canale',t:'select',o:[['','Tutti i canali'],...SOCIALS.map(c=>[c.name,c.name])],v:s.channel||''},{k:'orizz',l:'Orizzonte',t:'select',o:SORIZZ.map(x=>[x,x]),v:s.orizz},{k:'status',l:'Stato',t:'select',o:SSTATI.map(x=>[x,x]),v:s.status||'Proposta'},{k:'desc',l:"L'idea",t:'textarea',v:s.desc,w:3},{k:'goal',l:'Obiettivo',t:'text',v:s.goal,w:3},{k:'measure',l:'Come la misuriamo',t:'text',v:s.measure,w:3},{k:'folder',l:'Cartella (vuoto = strategie)',t:'text',v:s.folder||''}],
   events:e=>[{k:'title',l:'Evento',t:'text',v:e.title,w:2},{k:'kind',l:'Tipo',t:'select',o:EKINDS.map(x=>[x,x]),v:e.kind},{k:'status',l:'Stato',t:'select',o:ESTATUS.map(x=>[x,x]),v:e.status||'Idea'},{k:'date',l:'Data',t:'date',v:e.date,req:1},{k:'time',l:'Ora',t:'time',v:e.time},{k:'city',l:'Città',t:'city',v:e.city},{k:'place',l:'Posto',t:'text',v:e.place},{k:'owner',l:'Responsabile',t:'owner',v:ownerVal(e)},{k:'helpers',l:'Con',t:'helpers',v:(e.helpers||[]).map(h=>h.email)},{k:'link',l:'Link',t:'url',v:e.link,w:2},{k:'attendance',l:'Presenze',t:'number',v:e.attendance},{k:'contacts',l:'Contatti raccolti',t:'number',v:e.contacts},{k:'sold',l:'Pezzi venduti',t:'number',v:e.sold},{k:'note',l:'Note',t:'textarea',v:e.note,w:3}],
   products:p=>[{k:'name',l:'Nome',t:'text',v:p.name,w:2},{k:'code',l:'Codice',t:'text',v:p.code},{k:'stage',l:'Fase',t:'select',o:[...PSTAGES,...POFF].map(x=>[x,x]),v:p.stage||'Idea'},{k:'use',l:'Uso',t:'select',o:PUSES.map(x=>[x,x]),v:p.use||'Da decidere'},{k:'owner',l:'Chi lo segue',t:'owner',v:ownerVal(p)},{k:'supplier',l:'Fornitore',t:'list',list:'nk-sups',v:p.supplier},{k:'techpack',l:'Tech pack (link)',t:'url',v:p.techpack,w:2},{k:'colors',l:'Colori',t:'text',v:p.colors},{k:'sizes',l:'Taglie',t:'text',v:p.sizes},{k:'qty',l:'Quantità',t:'number',v:p.qty},{k:'unitCost',l:'Costo al pezzo €',t:'number',v:p.unitCost},{k:'price',l:'Prezzo €',t:'number',v:p.price},{k:'sampleDate',l:'Campione entro',t:'date',v:p.sampleDate},{k:'readyDate',l:'Pronto entro',t:'date',v:p.readyDate},{k:'note',l:'Note',t:'textarea',v:p.note,w:3}],
   budget:b=>[{k:'name',l:'Voce',t:'list',list:'nk-mcats',v:b.name,w:2},{k:'amount',l:'Previsto €',t:'number',v:b.amount},{k:'note',l:'Nota',t:'text',v:b.note,w:3}],
@@ -1143,6 +1144,7 @@ function stForm(ch){
         <label class="wide" for="st-goal">Obiettivo<input id="st-goal" maxlength="200" placeholder="Es. 100 iscritti alla lista prima del drop"></label>
         <label class="wide" for="st-measure">Come la misuriamo<input id="st-measure" maxlength="200" placeholder="Es. scansioni QR per lotto, presenze agli eventi"></label>
         <label for="st-status">Stato<select id="st-status">${optsOf(SSTATI,'Proposta')}</select></label>
+        ${ch?'':`<label for="st-folder">Cartella<input id="st-folder" list="nk-folders" maxlength="60" placeholder="Vuoto = strategie. Es. Campagna 1"></label><datalist id="nk-folders">${[...new Set(S.strategies.map(s=>s.folder).filter(Boolean))].map(f=>`<option value="${esc(f)}">`).join('')}</datalist>`}
         <button class="btn" type="submit" id="st-btn">Condividi</button></form></details>
       <datalist id="nk-metodi">${SMETODI.map(m=>`<option value="${esc(m)}">`).join('')}</datalist>`}
 function viewSocial(id){
@@ -1345,6 +1347,7 @@ function viewMarketing(){
     <section><div class="mkbar"><div class="filters" role="tablist" style="margin:0">${[['settimana','Settimanale'],['mese','Mensile']].map(([k,l])=>`<button class="chip ${S.mkScale===k?'on':''}" data-act="mkscale" data-k="${k}" type="button">${l}</button>`).join('')}</div><span class="note" id="mk-range"></span></div>
       <div class="mkgrid" id="mkgrid"></div><div class="mktip" id="mktip" hidden></div></section>
     <section><div class="sec-head"><h2>Social</h2><span class="note" id="so-when">Export automatico ogni lunedì alle 00:00 · Instagram, TikTok, YouTube</span></div><div id="sowrap"></div></section>
+    <section id="stfolders" hidden><div class="sec-head"><h2>Campagne</h2><span class="note">Apri una campagna per vederne le parti</span></div><div id="stfoldlist"></div></section>
     <section><div class="sec-head"><h2>Filosofie e strategie</h2><span class="note">Come pensiamo il marketing di NoKap e cosa proviamo</span></div>
       ${stForm()}
       <div class="filters" id="stfilters" style="margin-top:6px"></div>
@@ -1719,6 +1722,13 @@ function fillExtra(r){
     const bd=$('cbboard');if(!busy(bd))bd.innerHTML=!S.loaded.collabs?'<div class="empty">Carico…</div>':!S.collabs.length?'<div class="empty">Ancora nessuna collab. Aggiungi la prima: anche solo un nome va bene.</div>':CDUR.map(d=>{const D=L.filter(c=>(c.durata||'Breve periodo')===d&&!COFF.includes(c.stage));return `<div class="sec-head" style="margin:26px 0 4px"><h2 style="font-size:14px">${d}</h2><span class="note">${D.length} ${D.length===1?'collab':'collab'}</span></div><div class="cbcols">${CSTAGES.map(s=>{const X=D.filter(c=>(c.stage||'Idea')===s);return `<div class="stcol"><div class="sthead"><b>${s}</b><span class="note">${X.length}</span></div>${X.map(cbCard).join('')||'<div class="cbempty"></div>'}</div>`}).join('')}</div>`}).join('');
     const off=L.filter(c=>COFF.includes(c.stage)),ol=$('cbofflist');$('cboff').hidden=!off.length;if(!busy(ol))ol.innerHTML=off.map(c=>`<div class="cbofrow">${cbCard(c)}<span class="note" style="padding:0 16px 12px;display:block">${esc(c.stage)}</span></div>`).join('');
     const pv=$('cb-preview');if(pv){const n=$('cb-name').value.trim(),t=$('cb-title').value.trim();pv.textContent=collabTitle({name:n,title:t})}}
+  // campagne: una cartella per campagna, si apre e mostra le parti
+  if($('stfoldlist')){const C=S.strategies.filter(s=>s.folder),names=[...new Set(C.map(s=>s.folder))].sort((a,b)=>a.localeCompare(b,'it',{numeric:true}));
+    $('stfolders').hidden=!names.length;const fl=$('stfoldlist');
+    if(!(fl.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))){
+      const h=names.map(n=>{const X=C.filter(s=>s.folder===n).sort((a,b)=>String(a.title).localeCompare(String(b.title),'it',{numeric:true}));
+        return `<details class="stfold" data-fold="${esc(n)}"><summary>${esc(n)} <span class="note">${X.length} ${X.length===1?'parte':'parti'}</span></summary><div class="stcols c${Math.min(X.length,2)}">${X.map(stCard).join('')}</div></details>`}).join('');
+      if(fl.dataset.h!==h){const open=new Set([...fl.querySelectorAll('details[open]')].map(d=>d.dataset.fold));fl.dataset.h=h;fl.innerHTML=h;fl.querySelectorAll('details').forEach(d=>{if(open.has(d.dataset.fold))d.open=true})}}}
   // filosofie e strategie
   if($('stboard')){const F=S.stF,metodi=[...new Set(S.strategies.map(s=>s.metodo).filter(Boolean))].sort();
     const fx=$('stfilters');const fh=[['','Tutte'],...STIPI.map(t=>[t,t])].map(([k,l])=>`<button class="chip ${F.tipo===k?'on':''}" data-act="stf" data-f="tipo" data-k="${esc(k)}" type="button">${esc(l)}</button>`).join('')+
@@ -1726,7 +1736,7 @@ function fillExtra(r){
       `<select class="osel" id="st-forizz" aria-label="Filtra per orizzonte" style="margin-left:8px">${optsOf(SORIZZ,F.orizz,'Breve e lungo termine')}</select>`;
     if(fx.dataset.h!==fh){fx.dataset.h=fh;fx.innerHTML=fh}
     const bd=$('stboard');if(!(bd.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))){
-      const L=S.strategies.filter(s=>(!F.tipo||s.tipo===F.tipo)&&(!F.metodo||s.metodo===F.metodo)).sort((a,b)=>STIPI.indexOf(a.tipo)-STIPI.indexOf(b.tipo)||(b.createdAt||0)-(a.createdAt||0));
+      const L=S.strategies.filter(s=>!s.folder&&(!F.tipo||s.tipo===F.tipo)&&(!F.metodo||s.metodo===F.metodo)).sort((a,b)=>STIPI.indexOf(a.tipo)-STIPI.indexOf(b.tipo)||(b.createdAt||0)-(a.createdAt||0));
       const cols=(F.orizz?[F.orizz]:SORIZZ);
       bd.innerHTML=!S.loaded.strategies?'<div class="empty">Carico…</div>':!S.strategies.length?'<div class="empty">Ancora nessuna idea. Condividi la prima: anche una frase basta.</div>':`<div class="stcols c${cols.length}">${cols.map(o=>{const X=L.filter(s=>(s.orizz||'Breve termine')===o);return `<div class="stcol"><div class="sthead"><b>${o}</b><span class="note">${X.length}</span></div>${X.length?X.map(stCard).join(''):'<div class="empty" style="padding:22px 12px">Niente con questi filtri.</div>'}</div>`}).join('')}</div>`}}
   // marketing per social
@@ -2271,7 +2281,7 @@ document.addEventListener('submit',async e=>{const f=e.target;
       if(ems.length){const n=await syncPartner({id:ref.id,name,emails:ems});if(n)showNote('Accessi partner attivati per '+ems.join(', ')+'.')}});
     f.reset();$('cb-add').open=false;fill()}
   if(f.id==='stform'){e.preventDefault();const title=$('st-title').value.trim();if(!title)return;
-    await guard(()=>S.db.collection('strategies').add({title,tipo:$('st-tipo').value,metodo:$('st-metodo').value.trim(),orizz:$('st-orizz').value,status:$('st-status').value,channel:($('st-channel')||{}).value||'',desc:$('st-desc').value,goal:$('st-goal').value.trim(),measure:$('st-measure').value.trim(),byName:whoName(),createdAt:Date.now()}));
+    await guard(()=>S.db.collection('strategies').add({title,tipo:$('st-tipo').value,metodo:$('st-metodo').value.trim(),orizz:$('st-orizz').value,status:$('st-status').value,channel:($('st-channel')||{}).value||'',folder:(($('st-folder')||{}).value||'').trim(),desc:$('st-desc').value,goal:$('st-goal').value.trim(),measure:$('st-measure').value.trim(),byName:whoName(),createdAt:Date.now()}));
     f.reset();$('st-add').open=false;fill()}
   if(f.id==='evform'){e.preventDefault();const title=$('ev-title').value.trim(),date=$('ev-date').value;if(!title||!isDate(date))return;
     await guard(()=>S.db.collection('events').add({title,kind:$('ev-kind').value,status:$('ev-status').value,date,time:$('ev-time').value,city:$('ev-city').value.trim(),place:$('ev-place').value.trim(),...pick($('ev-owner').value),helpers:readMulti('ev-helpers'),note:$('ev-note').value.trim(),link:'',createdByName:whoName(),createdAt:Date.now()}));
