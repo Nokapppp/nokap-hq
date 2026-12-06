@@ -63,7 +63,14 @@ button{cursor:pointer}
 .overlay .mgrid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px 28px!important;margin-top:18px}
 .overlay .mgh{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}.overlay .mgrp.here .mgh{color:var(--red)}
 .overlay .mgrp .sub{padding:0;gap:4px}.overlay .mgrp .sub a{font-size:19px;font-weight:700}.overlay .mgrp .sub small{display:block;margin-left:0;font-size:11.5px;color:var(--red);font-weight:600}
-@media (max-width:1000px){.overlay .mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.overlay .mgrid{grid-template-columns:1fr}}
+.overlay .mgrp summary{list-style:none}.overlay .mgrp summary::-webkit-details-marker{display:none}
+@media (min-width:761px){.overlay .mgrp summary{pointer-events:none}}
+@media (max-width:1000px) and (min-width:761px){.overlay .mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.overlay .mgrid{grid-template-columns:1fr;gap:0!important;margin-top:10px}
+  .overlay .mgrp summary.mgh{cursor:pointer;font-size:22px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);padding:12px 0;margin:0;display:flex;justify-content:space-between;align-items:center}
+  .overlay .mgrp summary.mgh::after{content:'+';font-weight:400;color:var(--mute)}.overlay .mgrp details[open] summary.mgh::after{content:'–'}
+  .overlay .mgrp.here summary.mgh{color:var(--ink)}.overlay .mgrp summary small{color:var(--red);margin-right:auto;margin-left:8px}
+  .overlay .mgrp .sub{padding:0 0 14px 2px}.overlay .mgrp .sub a{font-size:18px;padding:4px 0;display:inline-block}}
 .overlay .sub2{padding:0 0 4px 14px;gap:0}.overlay .sub2 a{font-size:13px!important;font-weight:600!important;color:var(--mute)}
 .overlay .grp2{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-top:10px}
 .overlay .mout{margin-top:18px}.overlay .mout a{font-size:15px!important}
@@ -862,7 +869,8 @@ function buildMenu(){
     const here=K.some(k=>r===k||(k==='marketing'&&r.startsWith('marketing-')))||(areas&&r.startsWith('area-'));const cnt=K.filter(k=>X[k]).length;
     const inner=K.map(k=>sub(k,L[k],X[k])+(k==='marketing'?`<li><ul class="sub2">${SOCIALS.map(c=>sub('marketing-'+c.id,esc(c.name),'')).join('')}</ul></li>`:'')).join('')+
       (areas?`<li class="grp2">Aree</li><li><ul class="sub2">${AREAS.map(a=>sub('area-'+a.id,esc(a.name),'')).join('')}</ul></li>`:'');
-    return `<li class="mgrp ${here?'here':''}"><div class="mgh">${name}</div><ul class="sub">${inner}</ul></li>`};
+    const wide=matchMedia('(min-width:761px)').matches,op=wide||here||S.menuOpen===name;
+    return `<li class="mgrp ${here?'here':''}"><details ${op?'open':''} data-g="${name}"><summary class="mgh">${name}${cnt&&!wide?' <small>•</small>':''}</summary><ul class="sub">${inner}</ul></details></li>`};
   $('overlay').innerHTML=`<ul>
     ${allowed('home')?`<li><a href="#home" class="${r==='home'?'on':''}">Home</a></li>`:''}
     <li><ul class="mgrid">${G.map(grp).join('')}</ul></li>
@@ -873,7 +881,7 @@ function buildMenu(){
 function secKey(sec){const h=sec.querySelector(':scope>.sec-head h2');return h?route()+'|'+h.textContent.replace(/^\d+/,'').trim():''}
 function applyShut(){let st={};try{st=JSON.parse(localStorage.getItem('nk-shut')||'{}')}catch(e){}document.querySelectorAll('main section').forEach(sec=>{const k=secKey(sec);if(k&&st[k])sec.classList.add('shut')})}
 document.addEventListener('click',e=>{const h=e.target.closest('main section>.sec-head h2');if(!h||e.target.closest('a,button'))return;const sec=h.closest('section'),k=secKey(sec);sec.classList.toggle('shut');let st={};try{st=JSON.parse(localStorage.getItem('nk-shut')||'{}')}catch(x){}if(sec.classList.contains('shut'))st[k]=1;else delete st[k];try{localStorage.setItem('nk-shut',JSON.stringify(st))}catch(x){}});
-document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('mgrp')&&d.open){S.menuOpen=d.dataset.g;document.querySelectorAll('.overlay .mgrp[open]').forEach(x=>{if(x!==d)x.open=false})}},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.closest||!d.closest('.overlay .mgrp')||matchMedia('(min-width:761px)').matches)return;if(d.open){S.menuOpen=d.dataset.g;document.querySelectorAll('.overlay .mgrp details[open]').forEach(x=>{if(x!==d)x.open=false})}else if(S.menuOpen===d.dataset.g)S.menuOpen=null},true);
 function setMenu(open){$('overlay').classList.toggle('open',open);$('menubtn').setAttribute('aria-expanded',String(open));$('menubtn').lastChild.textContent=open?'Chiudi':'Menu';if(open)buildMenu()}
 $('menubtn').addEventListener('click',()=>setMenu(!$('overlay').classList.contains('open')));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
