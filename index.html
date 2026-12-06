@@ -89,6 +89,17 @@ h2{margin:0;font-size:15px;font-weight:700}
 .qrows{display:flex;flex-direction:column;gap:6px}.qrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .qchart{background:rgba(255,255,255,.62);border:1px solid var(--line);padding:14px 16px;margin-top:12px}.qchart svg{width:100%;height:auto;display:block}
 .qleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;margin-top:8px}.qleg i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle}
+.qbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.qbar .lbl{font-size:12px;color:var(--mute);margin-right:2px}
+.qlist{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.qcard{border:1px solid var(--line);background:rgba(255,255,255,.62)}.qcard.off{opacity:.55}
+.qcard>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:18px 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}.qcard>summary::-webkit-details-marker{display:none}
+.qcard .rk{font-weight:700;color:var(--mute);font-size:13px}.qcard .nm b{display:block}.qcard .nm small{color:var(--mute)}
+.qcard .pr{text-align:right;white-space:nowrap}.qcard .pr b{font-size:18px}.qcard .pr small{display:block;color:var(--mute)}
+.qbadge{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border:1px solid currentColor;white-space:nowrap}.qbadge.best{color:var(--red)}.qbadge.warn{color:#9a6a00}.qbadge.st{color:var(--mute)}
+.qbadges{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.qdet{padding:4px 14px 14px 44px;font-size:13px}.qdet dl{display:grid;grid-template-columns:160px 1fr;gap:4px 12px;margin:10px 0}.qdet dt{color:var(--mute)}
+.qsw{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);display:inline-block}
+@media (max-width:760px){.qcard>summary{grid-template-columns:14px 1fr;}.qcard .pr,.qbadges{grid-column:2}.qdet{padding-left:14px}.qdet dl{grid-template-columns:1fr}}
 .qtab{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}.qtab th,.qtab td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.qtab td.n,.qtab th.n{text-align:right;white-space:nowrap}.qtab small{display:block;color:var(--mute)}.qtab .best{color:var(--red);font-weight:700}
 .datebox{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
 .dropedit summary{list-style:none;cursor:pointer}.dropedit summary::-webkit-details-marker{display:none}.dropedit[open]{display:flex;flex-direction:column;gap:8px}.dropedit label{display:flex;gap:8px;align-items:center}
@@ -1067,12 +1078,18 @@ function viewSuppliers(){
         <label for="q-prod">Prodotto<input id="q-prod" required maxlength="60" list="sp-prodlist" placeholder="Es. Balaclava"></label>
         <label for="q-var">Variante<input id="q-var" maxlength="60" placeholder="Es. 240 g/m², logo stampato"></label>
         <label for="q-cur">Valuta<select id="q-cur"><option>EUR</option><option>USD</option><option>GBP</option><option>CNY</option></select></label>
+        <label for="q-stat">Stato<select id="q-stat">${optsOf(QSTATI,'Attivo')}</select></label>
+        <label for="q-country">Paese<input id="q-country" maxlength="40" list="q-countries" placeholder="Es. Pakistan, Cina, Italia"><datalist id="q-countries">${['Italia','Cina','Pakistan','Vietnam','Portogallo','Turchia','Bangladesh','India'].map(x=>`<option value="${x}">`).join('')}</datalist></label>
+        <label for="q-moq">Minimo d'ordine<input id="q-moq" inputmode="numeric" placeholder="Pezzi, es. 50"></label>
         <label for="q-sample">Campione<input id="q-sample" inputmode="decimal" placeholder="Costo, es. 139"></label>
+        <label for="q-lead">Tempi<input id="q-lead" maxlength="80" placeholder="Es. campione 10 gg, produzione 15–20 gg"></label>
+        <label for="q-cert">Certificazioni<input id="q-cert" maxlength="120" placeholder="Es. ISO 9001, BSCI (da verificare)"></label>
+        <label for="q-date">Data del preventivo<input id="q-date" type="date"></label>
+        <label class="wide" for="q-mail">Link alla mail<input id="q-mail" type="url" placeholder="https://mail.google.com/…"></label>
         <div class="full qrows"><span class="note">Quantità · prezzo al pezzo · spedizione totale (se a parte)</span>
           ${[0,1,2,3,4,5].map(i=>`<div class="qrow"><input data-qq="${i}" inputmode="numeric" placeholder="${[50,100,150,200,'',''][i]}" aria-label="Quantità"><input data-qp="${i}" inputmode="decimal" placeholder="Prezzo al pezzo" aria-label="Prezzo al pezzo"><input data-qs="${i}" inputmode="decimal" placeholder="Spedizione" aria-label="Spedizione"></div>`).join('')}</div>
         <label class="full" for="q-note">Note<input id="q-note" maxlength="300" placeholder="Es. DDP Roma, tempi 15–20 gg, pagamento 40/60"></label>
         <button class="btn" type="submit" id="q-btn">Salva preventivo</button></form></details>
-      <div class="filters" id="qfilters"></div>
       <div id="qwrap"></div></section>
     <section><div class="sec-head"><h2>Modelli email</h2><span class="note">Segnaposto: {fornitore} {contatto} {titolo} {link} {testo} {firma}</span></div>
       <div id="tplwrap"></div></section>
@@ -1715,19 +1732,36 @@ function qChart(Q,mode){const W=720,H=260,P={l:52,r:16,t:14,b:34};const pts=Q.fl
     ${xs.map(v=>`<text x="${X(v).toFixed(1)}" y="${H-12}" text-anchor="middle" font-size="11" fill="#6C6967">${v} pz</text>`).join('')}
     ${Q.map((q,i)=>{const c=QCOL[i%QCOL.length],R=[...q.prices].sort((a,b)=>a.q-b.q);return `<path d="${R.map((r,j)=>(j?'L':'M')+X(r.q).toFixed(1)+' '+Y(qVal(q,r,mode)).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2"/>${R.map(r=>`<circle cx="${X(r.q).toFixed(1)}" cy="${Y(qVal(q,r,mode)).toFixed(1)}" r="3.5" fill="${c}"><title>${esc(q.sup)}${q.variant?' · '+esc(q.variant):''}: ${r.q} pz = ${cur}${qVal(q,r,mode).toFixed(2)}</title></circle>`).join('')}`}).join('')}
   </svg>`}
+const QSTATI=['Attivo','In attesa','Scartato'];
+function qCountry(q){return q.country||(q.region==='Estero'?'Estero':q.region?'Italia':'')}
 function quotesHtml(){const A=allQuotes();if(!S.loaded.suppliers)return '<div class="empty">Carico…</div>';if(!A.length)return '<div class="empty">Nessun preventivo ancora. Aggiungine uno con il tasto qui sopra.</div>';
-  const prods=[...new Set(A.map(q=>q.product))].sort();const pr=prods.includes(S.qProd)?S.qProd:prods[0],mode=S.qMode||'unit';
-  const Q=A.filter(q=>q.product===pr&&q.prices&&q.prices.length).sort((a,b)=>(a.sup+a.variant).localeCompare(b.sup+b.variant));
-  const curs=[...new Set(Q.map(q=>q.cur||'EUR'))],qs=[...new Set(Q.flatMap(q=>q.prices.map(r=>r.q)))].sort((a,b)=>a-b);
-  const best={};qs.forEach(n=>{const v=Q.map(q=>{const r=q.prices.find(r=>r.q===n);return r?qVal(q,r,'pz'):Infinity});best[n]=Math.min(...v)});
-  const fil=`<div class="filters" style="margin:0">${prods.map(p=>`<button class="chip ${p===pr?'on':''}" data-act="qprod" data-k="${esc(p)}" type="button">${esc(p)} <small>${A.filter(q=>q.product===p).length}</small></button>`).join('')}</div>
-    <div class="filters" style="margin:8px 0 0">${[['unit','Prezzo al pezzo'],['pz','Al pezzo con spedizione'],['tot','Costo totale']].map(([k,l])=>`<button class="chip ${mode===k?'on':''}" data-act="qmode" data-k="${k}" type="button">${l}</button>`).join('')}</div>`;
-  return fil+`<div class="qchart">${qChart(Q,mode)}<div class="qleg">${Q.map((q,i)=>`<span><i style="background:${QCOL[i%QCOL.length]}"></i>${esc(q.sup)}${q.variant?' · '+esc(q.variant):''}</span>`).join('')}</div>${curs.length>1?'<p class="note">Attenzione: valute diverse ('+curs.join(', ')+'), il grafico non le converte.</p>':''}</div>
-  <div style="overflow-x:auto"><table class="qtab"><thead><tr><th>Fornitore</th>${qs.map(n=>`<th class="n">${n} pz</th>`).join('')}<th class="n">Campione</th><th></th></tr></thead><tbody>
-  ${Q.map(q=>{const cur=CUR[q.cur]||q.cur||'';const ck='q:'+q.id;return `<tr><td><b>${esc(q.sup)}</b>${q.variant?`<small>${esc(q.variant)}</small>`:''}${q.note?`<small>${esc(q.note)}</small>`:''}</td>
-    ${qs.map(n=>{const r=q.prices.find(r=>r.q===n);if(!r)return '<td class="n note">—</td>';const pz=qVal(q,r,'pz');return `<td class="n ${pz===best[n]&&Q.length>1?'best':''}">${cur}${r.p.toFixed(2)}${r.s?`<small>+ ${cur}${r.s} sped.</small>`:''}<small>tot ${cur}${Math.round(qVal(q,r,'tot'))}</small></td>`}).join('')}
-    <td class="n">${q.sample!=null?cur+q.sample:'—'}</td><td class="n">${S.canWrite?`<button class="x ${S.confirmDel===ck?'confirm':''}" data-act="qdel" data-sup="${esc(q.supId)}" data-id="${esc(q.id)}" aria-label="Elimina preventivo">${S.confirmDel===ck?'Ok?':'×'}</button>`:''}</td></tr>`}).join('')}
-  </tbody></table></div><p class="note">In rosso il più conveniente per quantità, spedizione compresa.</p>`}
+  const F=S.qF=S.qF||{sup:'',country:'',stat:'attivi'};
+  const prods=[...new Set(A.map(q=>q.product))].sort();const pr=prods.includes(S.qProd)?S.qProd:prods[0],mode=S.qMode||'pz';
+  const P=A.filter(q=>q.product===pr&&q.prices&&q.prices.length);
+  const Q=P.filter(q=>(!F.sup||q.supId===F.sup)&&(!F.country||qCountry(q)===F.country)&&(F.stat==='tutti'||(F.stat==='attivi'?(q.status||'Attivo')!=='Scartato':(q.status||'Attivo')===F.stat)));
+  const cur0=CUR[(Q[0]||P[0]).cur]||'';
+  const rows=Q.map(q=>{const R=q.prices.map(r=>({r,v:qVal(q,r,'pz')})).sort((a,b)=>a.v-b.v);return {q,r:R[0].r,v:R[0].v}}).sort((a,b)=>a.v-b.v);
+  const live=rows.filter(x=>(x.q.status||'Attivo')!=='Scartato');const bestId=live.length>1?live[0].q.id:null;
+  const inChart=live.map(x=>x.q);
+  const col=id=>QCOL[Math.max(0,inChart.findIndex(q=>q.id===id))%QCOL.length];
+  const sel=(id,opts,v,lab)=>`<select class="osel" id="${id}" aria-label="${lab}">${opts.map(([k,l])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const sups=[...new Map(P.map(q=>[q.supId,q.sup])).entries()].sort((a,b)=>a[1].localeCompare(b[1])),countries=[...new Set(P.map(qCountry).filter(Boolean))].sort();
+  const bar=`<div class="filters" style="margin:0">${prods.map(p=>`<button class="chip ${p===pr?'on':''}" data-act="qprod" data-k="${esc(p)}" type="button">${esc(p)} <small>${A.filter(q=>q.product===p).length}</small></button>`).join('')}</div>
+    <div class="qbar">${sel('qf-sup',[['','Tutti i fornitori'],...sups],F.sup,'Fornitore')}${sel('qf-country',[['','Tutti i paesi'],...countries.map(c=>[c,c])],F.country,'Paese')}${sel('qf-stat',[['attivi','Attivi e in attesa'],['Attivo','Solo attivi'],['In attesa','Solo in attesa'],['Scartato','Scartati'],['tutti','Tutti']],F.stat,'Stato')}</div>
+`;
+  if(!Q.length)return bar+'<div class="empty" style="margin-top:14px">Nessun preventivo con questi filtri.</div>';
+  const chart=inChart.length?`<div class="qchart"><div class="filters" style="margin:0 0 6px">${[['unit','Prezzo al pezzo'],['pz','Al pezzo con spedizione'],['tot','Costo totale']].map(([k,l])=>`<button class="chip ${mode===k?'on':''}" data-act="qmode" data-k="${k}" type="button">${l}</button>`).join('')}</div>${qChart(inChart,mode)}<div class="qleg">${inChart.map(q=>`<span><i style="background:${col(q.id)}"></i>${esc(q.sup)}${q.variant?' · '+esc(q.variant):''}</span>`).join('')}</div>${rows.length>inChart.length?'<p class="note">I preventivi scartati non sono nel grafico.</p>':''}${new Set(inChart.map(q=>q.cur||'EUR')).size>1?'<p class="note">Attenzione: valute diverse, il grafico non le converte.</p>':''}</div>`:'<p class="note" style="margin-top:12px">Solo preventivi scartati: non sono nel grafico.</p>';
+  const card=(x,i)=>{const q=x.q,r=x.r,cur=CUR[q.cur]||q.cur||'',st=q.status||'Attivo',isOn=st!=='Scartato',ck='q:'+q.id,mail=safeUrl(q.mail);
+    const minQ=Math.min(...q.prices.map(r=>r.q)),moqW=q.moq&&q.moq>minQ;
+    return `<details class="qcard ${st==='Scartato'?'off':''}" data-q="${esc(q.id)}" ${S.qOpen===q.id?'open':''}><summary>
+      <span class="qsw" aria-hidden="true" style="${isOn?`background:${col(q.id)};border-color:${col(q.id)}`:''}"></span>
+      <span class="nm"><b>${esc(q.sup)}</b><small>${[q.variant,qCountry(q)].filter(Boolean).map(esc).join(' · ')}</small></span>
+      <span class="qbadges">${q.id===bestId?'<span class="qbadge best">Più economico</span>':''}${q.moq?`<span class="qbadge ${moqW?'warn':'st'}">Minimo ${q.moq} pz</span>`:''}${st!=='Attivo'?`<span class="qbadge st">${esc(st)}</span>`:''}</span>
+      <span class="pr"><small>da</small><b>${cur}${x.v.toFixed(2)}</b><small>al pezzo con sped. · a ${r.q} pz</small></span></summary>
+      <div class="qdet"><table class="qtab" style="margin-top:4px"><thead><tr><th>Quantità</th><th class="n">Al pezzo</th><th class="n">Spedizione</th><th class="n">Totale</th></tr></thead><tbody>${[...q.prices].sort((a,b)=>a.q-b.q).map(r=>`<tr ${r===x.r?'class="best"':''}><td>${r.q} pz</td><td class="n">${cur}${r.p.toFixed(2)}</td><td class="n">${r.s?cur+r.s:'—'}</td><td class="n">${cur}${Math.round(r.q*r.p+(r.s||0))}</td></tr>`).join('')}</tbody></table>
+      <dl>${[["Minimo d'ordine",q.moq?q.moq+' pz':''],['Campione',q.sample!=null?cur+q.sample:''],['Tempi',q.lead],['Certificazioni',q.cert],['Data',isDate(q.date)?fmtDate(q.date):''],['Note',q.note],['Inserito da',q.byName]].filter(([,v])=>v).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}${mail?`<dt>Mail</dt><dd><a class="linkish dark" href="${esc(mail)}" target="_blank" rel="noopener">Apri la mail</a></dd>`:''}</dl>
+      ${S.canWrite?`<div class="qbar"><span class="lbl">Stato</span>${QSTATI.map(k=>`<button class="chip ${st===k?'on':''}" data-act="qstat" data-sup="${esc(q.supId)}" data-id="${esc(q.id)}" data-k="${k}" type="button">${k}</button>`).join('')}<span style="flex:1"></span><button class="x ${S.confirmDel===ck?'confirm':''}" data-act="qdel" data-sup="${esc(q.supId)}" data-id="${esc(q.id)}" aria-label="Elimina preventivo">${S.confirmDel===ck?'Ok?':'×'}</button></div>`:''}</div></details>`};
+  return bar+chart+`<p class="note" style="margin:22px 0 0">Dal più conveniente (prezzo al pezzo con spedizione) · apri una scheda per i dettagli</p><div class="qlist">${rows.map(card).join('')}</div>`}
 function countdown(){
   const d=S.drop.date;
   if(isDate(d)){const n=daysTo(d);return {big:n>0?'T-'+n:n===0?'Giorno T':'T+'+(-n),hud:n>0?'T-'+n:n===0?'Giorno T':'Uscito',txt:fmtLong(d)}}
@@ -1863,7 +1897,7 @@ function fillExtra(r){
   }
   // suppliers
   if($('qwrap')){const qs=$('q-sup');if(qs){const h=S.suppliers.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');if(qs.dataset.h!==h){const v=qs.value;qs.dataset.h=h;qs.innerHTML=h;if(v)qs.value=v}}
-    const h=quotesHtml(),qw=$('qwrap');if(qw.dataset.h!==h){qw.dataset.h=h;qw.innerHTML=h}}
+    const qw=$('qwrap');const op=qw.querySelector('details.qcard[open]');S.qOpen=op?op.dataset.q:null;const h=quotesHtml();if(qw.dataset.h!==h){qw.dataset.h=h;qw.innerHTML=h}}
   if($('suplist')){
     const cats=[...new Set(S.suppliers.map(s=>s.category).filter(Boolean))];
     set('supfilters',[['all','Tutti'],...SCATS.filter(c=>cats.includes(c)).map(c=>[c,c])].map(([k,l])=>`<button class="chip ${S.supCat===k?'on':''}" data-act="supcat" data-k="${esc(k)}" type="button">${esc(l)}</button>`).join('')+
@@ -2175,6 +2209,7 @@ document.addEventListener('submit',async e=>{
 document.addEventListener('input',e=>{if(e.target.id==='cb-name'||e.target.id==='cb-title'){const pv=$('cb-preview');if(pv)pv.textContent=collabTitle({name:$('cb-name').value.trim(),title:$('cb-title').value.trim()})}const k=e.target.dataset&&e.target.dataset.gf;if(k&&S.gdraft)S.gdraft[k]=e.target.value});
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.gedit details.multi')&&S.gdraft)S.gdraft.helpers=[...e.target.closest('details').querySelectorAll('input:checked')].map(i=>i.value);const k=e.target.dataset&&e.target.dataset.gf;if(k&&S.gdraft)S.gdraft[k]=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.gedit&&e.target.closest&&e.target.closest('.gedit')){S.gedit=null;S.gdraft=null;e.target.blur();fill();return}if(e.key==='Enter'&&e.target.matches&&e.target.matches('.gedit input')){e.preventDefault();const b=e.target.closest('.gedit').querySelector('[data-act=gsave]');if(b)b.click();return}if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-city]')){e.preventDefault();const b=document.querySelector('[data-act=savecity]');if(b)b.click()}});
+document.addEventListener('change',e=>{const m={'qf-sup':'sup','qf-country':'country','qf-stat':'stat'}[e.target.id];if(!m)return;S.qF=S.qF||{sup:'',country:'',stat:'attivi'};S.qF[m]=e.target.value;fill()});
 document.addEventListener('change',e=>{const s=e.target.closest('[data-act="reassign"]');if(!s)return;const p=pick(s.value);S.reassigning=null;
   guard(()=>S.db.collection('tasks').doc(s.dataset.id).update({...p,notifiedOwner:'',remindedFor:''}));});
 document.addEventListener('change',async e=>{if(e.target.id!=='mk-file')return;const file=e.target.files[0];if(!file)return;const sc=$('mk-cscale').value,note=$('mk-fnote');
@@ -2306,6 +2341,7 @@ document.addEventListener('click',e=>{
   if(act==='spcancel'){S.editingSupplier=null;$('supform').reset();$('sp-btn').textContent='Salva fornitore';$('sup-add').open=false;return}
   if(act==='qprod'){S.qProd=b.dataset.k;fill();return}
   if(act==='qmode'){S.qMode=b.dataset.k;fill();return}
+  if(act==='qstat'){const sid=b.dataset.sup,s=S.suppliers.find(x=>x.id===sid);if(!s)return;guard(()=>S.db.collection('suppliers').doc(sid).update({quotes:(s.quotes||[]).map(q=>q.id===id?{...q,status:b.dataset.k}:q)}));return}
   if(act==='qdel'){const sid=b.dataset.sup;conf('q:'+id,()=>{const s=S.suppliers.find(x=>x.id===sid);return S.db.collection('suppliers').doc(sid).update({quotes:((s&&s.quotes)||[]).filter(q=>q.id!==id)})});return}
   if(act==='delsup'){conf('sp:'+id,()=>S.db.collection('suppliers').doc(id).delete());return}
   if(act==='tpnew'){S.editingTpl='new';fill();return}
@@ -2371,7 +2407,8 @@ document.addEventListener('submit',async e=>{const f=e.target;
       const q=parseNum(qv),p=parseNum(pv),sh=sv?parseNum(sv):0;if(!q||q<=0||p==null||sh==null){bad='Controlla la riga '+(i+1)+': servono quantità e prezzo.';return}prices.push({q:Math.round(q),p,s:sh||0})});
     if(bad){showNote(bad);return}if(!prices.length){showNote('Inserisci almeno una quantità con il prezzo.');return}
     const smp=$('q-sample').value.trim(),sample=smp?parseNum(smp):null;
-    const q={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),product:prod.charAt(0).toUpperCase()+prod.slice(1),variant:$('q-var').value.trim(),cur:$('q-cur').value,sample,prices:prices.sort((a,b)=>a.q-b.q),note:$('q-note').value.trim(),byName:whoName(),createdAt:Date.now()};
+    const ml=$('q-mail').value.trim();if(ml&&!safeUrl(ml)){showNote('Il link alla mail deve iniziare con https://');return}const mq=$('q-moq').value.trim();
+    const q={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),product:prod.charAt(0).toUpperCase()+prod.slice(1),variant:$('q-var').value.trim(),cur:$('q-cur').value,sample,status:$('q-stat').value,country:$('q-country').value.trim(),region:s.region||'',moq:mq?Math.round(parseNum(mq)||0)||null:null,lead:$('q-lead').value.trim(),cert:$('q-cert').value.trim(),date:isDate($('q-date').value)?$('q-date').value:null,mail:safeUrl(ml)||'',prices:prices.sort((a,b)=>a.q-b.q),note:$('q-note').value.trim(),byName:whoName(),createdAt:Date.now()};
     await guard(()=>S.db.collection('suppliers').doc(sid).update({quotes:[...(s.quotes||[]),q]}));S.qProd=q.product;f.reset();$('q-add').open=false;fill();return}
   if(f.id==='supform'){e.preventDefault();const name=$('sp-name').value.trim();if(!name)return;const url=$('sp-url').value.trim();
     if(url&&!safeUrl(url)){$('sp-url').setCustomValidity('Serve un link che inizia con https://');$('sp-url').reportValidity();return}
