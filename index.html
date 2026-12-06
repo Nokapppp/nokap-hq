@@ -60,6 +60,14 @@ button{cursor:pointer}
 .overlay .sub{padding:4px 0 8px 4px;gap:2px}
 .overlay .sub a{font-size:14px;font-weight:600}
 .overlay .sub small{color:var(--mute);font-weight:500;margin-left:8px}
+.overlay .mgrp>summary{list-style:none;cursor:pointer;font-size:24px;font-weight:700;display:inline-flex;gap:10px;align-items:baseline;padding:2px 0}.overlay .mgrp>summary::-webkit-details-marker{display:none}
+.overlay .mgrp>summary::after{content:'+';font-weight:400;color:var(--mute);font-size:18px}.overlay .mgrp[open]>summary::after{content:'–'}.overlay .mgrp>summary small{color:var(--red);font-size:14px}
+.overlay .mgrp .sub{padding:6px 0 12px 14px;border-left:1px solid var(--line);margin-left:2px}.overlay .mgrp .sub a{font-size:16px}
+.overlay .sub2{padding:0 0 4px 14px;gap:0}.overlay .sub2 a{font-size:13px!important;color:var(--mute)}
+.overlay .grp2{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-top:10px}
+.overlay .mout{margin-top:18px}.overlay .mout a{font-size:15px!important}
+main section.shut>:not(.sec-head){display:none!important}main section>.sec-head h2{cursor:pointer}main section>.sec-head h2::after{content:'–';font-weight:400;color:var(--mute);margin-left:4px}main section.shut>.sec-head h2::after{content:'+'}
+main section.shut>.sec-head{margin-bottom:0}
 .overlay .grp{margin-top:14px;font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 
 /* main */
@@ -836,30 +844,35 @@ let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw
 function buildMenu(){
   const r=route(),T=S.tasks,inRev=S.drafts.filter(d=>d.status==='revisione').length;
   const it=(h,l,extra)=>allowed(h)?`<li><a href="#${h}" class="${r===h?'on':''}">${l}${extra?`<small>${extra}</small>`:''}</a></li>`:'';
+  const X={
+    attivita:S.tasks.filter(t=>t.status!=='done'&&mine(t)).length?S.tasks.filter(t=>t.status!=='done'&&mine(t)).length+' tue':'',
+    decisioni:(()=>{const n=S.decisions.filter(d=>(d.status||'Aperta')==='Aperta').length;return n?n+(n===1?' aperta':' aperte'):''})(),
+    eventi:(()=>{const n=S.events.filter(e=>isDate(e.date)&&daysTo(e.date)>=0&&e.status!=='Annullato').length;return n?n+' in arrivo':''})(),
+    collab:(()=>{const n=S.collabs.filter(c=>c.stage==='In trattativa').length;return n?n+' in trattativa':''})(),
+    prodotti:(()=>{const n=S.products.filter(p=>!POFF.includes(p.stage)&&p.stage!=='In vendita').length;return n?n+' in lavorazione':''})(),
+    testi:inRev?inRev+' da approvare':'',
+    dove:(()=>{const n=new Set(S.members.filter(m=>m.city).map(m=>lc(m.city))).size;return n?n+' città':''})(),
+    fornitori:S.outbox.filter(o=>o.status==='programmata').length?S.outbox.filter(o=>o.status==='programmata').length+' email programmate':'',
+    budget:(()=>{const n=S.money.filter(m=>m.type==='uscita'&&m.status==='Da rimborsare').length;return n?n+' da rimborsare':''})()};
+  const L={attivita:'Attività',scadenze:'Scadenze',decisioni:'Decisioni',eventi:'Eventi',marketing:'Marketing',testi:'Testi & editoria',collab:'Partnership',prodotti:'Prodotti',fornitori:'Fornitori',budget:'Budget',file:'Carica file',moodboard:'Moodboard',link:'Link utili',brand:'Brand kit',dove:'Dove siamo',team:'Team e accessi'};
+  const sub=(h,l,x)=>`<li><a href="#${h}" class="${r===h?'on':''}">${l}${x?`<small>${esc(x)}</small>`:''}</a></li>`;
+  const G=[['Lavoro',['attivita','scadenze','decisioni','eventi']],['Comunicazione',['marketing','testi','collab']],['Prodotto',['prodotti','fornitori','budget']],['Materiali',['file','moodboard','link','brand']],['Team',['dove','team']]];
+  const grp=([name,keys])=>{const K=keys.filter(k=>k==='team'?S.isAdmin&&!S.preview:allowed(k));const areas=name==='Team'&&allowed('home');if(!K.length&&!areas)return '';
+    const here=K.some(k=>r===k||(k==='marketing'&&r.startsWith('marketing-')))||(areas&&r.startsWith('area-'));const cnt=K.filter(k=>X[k]).length;
+    const inner=K.map(k=>sub(k,L[k],X[k])+(k==='marketing'?`<li><ul class="sub2">${SOCIALS.map(c=>sub('marketing-'+c.id,esc(c.name),'')).join('')}</ul></li>`:'')).join('')+
+      (areas?`<li class="grp2">Aree</li>${AREAS.map(a=>sub('area-'+a.id,esc(a.name),S.loaded.tasks?T.filter(t=>t.area===a.id&&t.status!=='done').length+' aperte':'')).join('')}`:'');
+    return `<li><details class="mgrp" ${here||S.menuOpen===name?'open':''} data-g="${name}"><summary>${name}${cnt?`<small>•</small>`:''}</summary><ul class="sub">${inner}</ul></details></li>`};
   $('overlay').innerHTML=`<ul>
-    ${it('home','Home')}
-    ${it('attivita','Attività',S.tasks.filter(t=>t.status!=='done'&&mine(t)).length?S.tasks.filter(t=>t.status!=='done'&&mine(t)).length+' tue':'')}
-    ${it('scadenze','Scadenze')}
-    ${it('decisioni','Decisioni',(()=>{const n=S.decisions.filter(d=>(d.status||'Aperta')==='Aperta').length;return n?n+(n===1?' aperta':' aperte'):''})())}
-    ${it('eventi','Eventi',(()=>{const n=S.events.filter(e=>isDate(e.date)&&daysTo(e.date)>=0&&e.status!=='Annullato').length;return n?n+(n===1?' in arrivo':' in arrivo'):''})())}
-    ${it('marketing','Marketing')}
-    ${allowed('marketing')?`<li><ul class="sub">${SOCIALS.map(c=>{const n=S.drafts.filter(d=>d.channel===c.name&&d.status!=='pubblicato').length;return `<li><a href="#marketing-${c.id}" class="${r==='marketing-'+c.id?'on':''}">${esc(c.name)}<small>${esc(c.handle||c.tag||'')}${S.loaded.drafts?' · '+n+' in lavorazione':''}</small></a></li>`}).join('')}</ul></li>`:''}
-    ${it('collab','Partnership',(()=>{const n=S.collabs.filter(c=>c.stage==='In trattativa').length;return n?n+' in trattativa':''})())}
-    ${it('prodotti','Prodotti',(()=>{const n=S.products.filter(p=>!POFF.includes(p.stage)&&p.stage!=='In vendita').length;return n?n+' in lavorazione':''})())}
-    ${it('testi','Testi & editoria',inRev?inRev+' da approvare':'')}
-    ${it('file','Carica file')}
-    ${it('moodboard','Moodboard')}
-    ${it('link','Link utili')}
-    ${it('dove','Dove siamo',(()=>{const n=new Set(S.members.filter(m=>m.city).map(m=>lc(m.city))).size;return n?n+(n>1?' città':' città'):''})())}
-    ${it('fornitori','Fornitori',S.outbox.filter(o=>o.status==='programmata').length?S.outbox.filter(o=>o.status==='programmata').length+' email programmate':'')}
-    ${it('budget','Budget',(()=>{const n=S.money.filter(m=>m.type==='uscita'&&m.status==='Da rimborsare').length;return n?n+' da rimborsare':''})())}
-    ${it('brand','Brand kit')}
-    ${S.isAdmin&&!S.preview?it('team','Team e accessi'):''}${S.preview?`<li><a href="#collab" data-act="endpreview">Esci dall'anteprima partner</a></li>`:''}
-    <li><a href="#home" data-act="logout">Esci<small style="color:var(--mute)">${esc(S.email)}</small></a></li>
-    ${allowed('home')?`<li class="grp">Aree</li>
-    <li><ul class="sub">${AREAS.map(a=>{const n=T.filter(t=>t.area===a.id&&t.status!=='done').length;return `<li><a href="#area-${a.id}" class="${r==='area-'+a.id?'on':''}">${esc(a.name)}<small>${esc(a.owner)}${S.loaded.tasks?' · '+n+' aperte':''}</small></a></li>`}).join('')}</ul></li>`:''}
+    ${allowed('home')?`<li><a href="#home" class="${r==='home'?'on':''}">Home</a></li>`:''}
+    ${G.map(grp).join('')}
+    ${S.preview?`<li><a href="#collab" data-act="endpreview">Esci dall'anteprima partner</a></li>`:''}
+    <li class="mout"><a href="#home" data-act="logout">Esci<small style="color:var(--mute)">${esc(S.email)}</small></a></li>
   </ul>`;
 }
+function secKey(sec){const h=sec.querySelector(':scope>.sec-head h2');return h?route()+'|'+h.textContent.replace(/^\d+/,'').trim():''}
+function applyShut(){let st={};try{st=JSON.parse(localStorage.getItem('nk-shut')||'{}')}catch(e){}document.querySelectorAll('main section').forEach(sec=>{const k=secKey(sec);if(k&&st[k])sec.classList.add('shut')})}
+document.addEventListener('click',e=>{const h=e.target.closest('main section>.sec-head h2');if(!h||e.target.closest('a,button'))return;const sec=h.closest('section'),k=secKey(sec);sec.classList.toggle('shut');let st={};try{st=JSON.parse(localStorage.getItem('nk-shut')||'{}')}catch(x){}if(sec.classList.contains('shut'))st[k]=1;else delete st[k];try{localStorage.setItem('nk-shut',JSON.stringify(st))}catch(x){}});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('mgrp')&&d.open){S.menuOpen=d.dataset.g;document.querySelectorAll('.overlay .mgrp[open]').forEach(x=>{if(x!==d)x.open=false})}},true);
 function setMenu(open){$('overlay').classList.toggle('open',open);$('menubtn').setAttribute('aria-expanded',String(open));$('menubtn').lastChild.textContent=open?'Chiudi':'Menu';if(open)buildMenu()}
 $('menubtn').addEventListener('click',()=>setMenu(!$('overlay').classList.contains('open')));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
@@ -2047,7 +2060,7 @@ function render(){
   const V={prodotti:viewProducts,budget:viewMoney,decisioni:viewDecisions,note:viewNotes,collab:viewCollabs,eventi:viewEvents,marketing:viewMarketing,dove:viewDove,fornitori:viewSuppliers,team:viewTeam,attivita:viewTasks,scadenze:viewDeadlines,testi:viewTexts,file:viewFiles,moodboard:viewMood,link:viewLinks,brand:viewBrand};
   h=V[r]?V[r]():r.startsWith('marketing-')?viewSocial(r.slice(10)):r.startsWith('area-')?viewArea(r.slice(5)):r.startsWith('ref-')?viewRef(r.slice(4)):viewHome();
   document.body.classList.toggle('is-home',!V[r]&&!/^(marketing-|area-|ref-)/.test(r)&&!isPartnerView());
-  $('main').innerHTML=h;window.scrollTo(0,0);S.confirmDel=null;S.editingTask=null;S.gedit=null;S.gdraft=null;S.editingCity=null;S.editingBrand=false;S.editingSupplier=null;S.editingTpl=null;S.scheduling=null;S.editingLink=null;S.editingDraft=null;S.reviewing=null;setMenu(false);fill();showNote();
+  $('main').innerHTML=h;window.scrollTo(0,0);S.confirmDel=null;S.editingTask=null;S.gedit=null;S.gdraft=null;S.editingCity=null;S.editingBrand=false;S.editingSupplier=null;S.editingTpl=null;S.scheduling=null;S.editingLink=null;S.editingDraft=null;S.reviewing=null;setMenu(false);fill();applyShut();showNote();
 }
 let noteMsg='';
 function showNote(m){if(m!==undefined)noteMsg=m;const el=$('netnote');if(el){el.textContent=noteMsg;el.classList.toggle('show',!!noteMsg)}}
