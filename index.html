@@ -62,7 +62,7 @@ button{cursor:pointer}
 .overlay .sub small{color:var(--mute);font-weight:500;margin-left:8px}
 .overlay .mtop{flex-direction:row!important;display:flex;gap:28px;flex-wrap:wrap}.overlay .mtop a{font-size:24px;font-weight:700;display:inline-flex;gap:8px;align-items:baseline}.overlay .mtop a small{font-size:12px;color:var(--mute);font-weight:500}
 .overlay .mgrid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));counter-reset:g;gap:28px 28px!important;margin-top:18px}
-.overlay .mgh{counter-increment:g;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:8px;margin-bottom:6px}.overlay .mgh::before{content:counter(g,decimal-leading-zero) '  /  ';color:var(--mute);font-weight:500}.overlay .mgrp.here .mgh{color:var(--ink)}
+.overlay .mgh{counter-increment:g;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:8px;margin-bottom:6px}.overlay .mgh::before{content:none}.overlay .mgrp.here .mgh{color:var(--ink)}
 .overlay .mgrp .sub{padding:0;gap:4px}.overlay .mgrp .sub a{font-size:19px;font-weight:500}.overlay .mgrp .sub small{display:block;margin-left:0;font-size:11.5px;color:var(--red);font-weight:600}
 .overlay .mgrp summary{list-style:none}.overlay .mgrp summary::-webkit-details-marker{display:none}
 @media (min-width:761px){.overlay .mgrp summary{pointer-events:none}}
@@ -591,6 +591,9 @@ body.partner .wordmark{opacity:.5}
 .globe-wrap{position:relative;height:min(640px,72vh);min-height:420px;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.7),rgba(255,255,255,.15) 70%);overflow:hidden;touch-action:none;cursor:grab}
 .globe-wrap:active{cursor:grabbing}
 .globe-wrap canvas{display:block;width:100%;height:100%}
+.homeglobe{width:100%;display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin:4px 0 18px}.homeglobe .globe-wrap{width:100%;height:min(520px,62vh);min-height:340px}
+.globe-zoom{position:absolute;right:16px;bottom:56px;display:flex;flex-direction:column;gap:6px}.globe-zoom button{width:36px;height:36px;border:1px solid var(--ink);background:rgba(255,255,255,.9);font-size:18px;line-height:1;cursor:pointer;color:var(--ink)}
+@media (max-width:760px){.globe-wrap{height:68vh;min-height:380px}.homeglobe .globe-wrap{height:60vh}.globe-leg{left:12px;right:auto;bottom:auto;top:12px;font-size:10.5px;flex-direction:column;gap:4px}.globe-stat{top:12px;right:12px}.globe-stat b{font-size:24px}.globe-ui{left:12px;bottom:12px}.globe-ui button{padding:9px 14px;font-size:13px}.globe-zoom{right:12px;bottom:12px}.globe-zoom button{width:42px;height:42px;font-size:20px}}
 .globe-ui{position:absolute;left:16px;bottom:14px;display:flex;gap:8px}
 .globe-ui button{border:1px solid var(--ink);background:rgba(255,255,255,.85);font-size:12px;font-weight:700;padding:6px 12px;cursor:pointer;color:var(--ink)}
 .globe-ui button.on{background:var(--ink);color:#fff}
@@ -876,7 +879,7 @@ function buildMenu(){
     const wide=matchMedia('(min-width:761px)').matches,op=wide||here||S.menuOpen===name;
     return `<li class="mgrp ${here?'here':''}"><details ${op?'open':''} data-g="${name}"><summary class="mgh">${name}${cnt&&!wide?' <small>•</small>':''}</summary><ul class="sub">${inner}</ul></details></li>`};
   $('overlay').innerHTML=`<ul>
-    <li class="mtop">${allowed('home')?`<a href="#home" class="${r==='home'?'on':''}">Home</a>`:''}${allowed('dove')?`<a href="#dove" class="${r==='dove'?'on':''}">Dove siamo${X.dove?`<small>${esc(X.dove)}</small>`:''}</a>`:''}</li>
+    <li class="mtop">${allowed('home')?`<a href="#home" class="${r==='home'?'on':''}">Home</a>`:''}</li>
     <li><ul class="mgrid">${G.map(grp).join('')}</ul></li>
     ${S.preview?`<li><a href="#collab" data-act="endpreview">Esci dall'anteprima partner</a></li>`:''}
     <li class="mout"><a href="#home" data-act="logout">Esci<small style="color:var(--mute)">${esc(S.email)}</small></a></li>
@@ -900,6 +903,7 @@ function viewHome(){
       <div class="lab" id="droplab" hidden>Drop 01</div>
       <div class="t" id="droptitle" hidden></div>
       <div class="s" id="dropsub" hidden></div>
+      ${allowed('dove')?`<div class="homeglobe">${globeHtml()}<a class="linkish" href="#dove">Chi dove e posizioni da coprire →</a></div>`:''}
       <div class="rule">Stato del lavoro</div>
       <div class="prog"><div class="row"><span id="cdwrap" hidden><span class="big" id="bigcd"></span> · <span id="cdtxt"></span></span><span id="pct">—</span></div><div class="bar"><i id="barfill"></i></div></div>
       <details class="datebox editonly dropedit"><summary class="linkish">Modifica il drop</summary>
@@ -1508,14 +1512,16 @@ function mkChart(lab,pts,scale){const W=340,H=130,P={l:44,r:12,t:12,b:24},vals=p
     ${pts.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="${i===pts.length-1?4.5:3}" fill="${i===pts.length-1?'#B91E1A':'#fff'}" stroke="#B91E1A" stroke-width="1.6"/>`).join('')}
     ${pts.map((p,i)=>{const prev=i?pts[i-1].v:null,dl=prev!=null?p.v-prev:null;return `<rect class="mkhit" x="${(x(i)-step/2).toFixed(1)}" y="0" width="${Math.max(10,step).toFixed(1)}" height="${H}" fill="transparent" data-tip="${esc(`<b>${periodLabel(scale,p.p)}</b>${fmtNum(p.v,lab)}${dl!=null?`<span>${dl>=0?'+':''}${fmtNum(dl)} rispetto al periodo prima</span>`:''}`)}"/>`}).join('')}
   </svg>`}
-function viewDove(){
-  return `${head('Dove siamo','Il team sulla mappa','Ognuno scrive la sua città e compare sul globo.')}
-    <section><div class="globe-wrap" id="globe"><canvas id="globe-c" aria-label="Globo con le città del team" role="img"></canvas>
+function globeHtml(){return `<div class="globe-wrap" id="globe"><canvas id="globe-c" aria-label="Globo con le città del team" role="img"></canvas>
       <div class="globe-msg" id="globe-msg">Carico il globo…</div>
       <div class="globe-stat" id="globe-stat"></div>
       <div class="globe-tip" id="globe-tip" hidden></div>
       <div class="globe-leg"><span><i style="background:#E86A63"></i><i style="background:#CC3129"></i><i style="background:#A51A14"></i><i style="background:#7E0F0B"></i> 1 → 4+ persone</span><span><i class="o"></i> da coprire</span></div>
-      <div class="globe-ui"><button type="button" data-act="gmode" data-k="italia" class="${S.globeMode==='italia'?'on':''}">Italia</button><button type="button" data-act="gmode" data-k="mondo" class="${S.globeMode==='mondo'?'on':''}">Mondo</button></div></div></section>
+      <div class="globe-ui"><button type="button" data-act="gmode" data-k="italia" class="${S.globeMode==='italia'?'on':''}">Italia</button><button type="button" data-act="gmode" data-k="mondo" class="${S.globeMode==='mondo'?'on':''}">Mondo</button></div>
+      <div class="globe-zoom"><button type="button" data-act="gzoom" data-k="in" aria-label="Avvicina">+</button><button type="button" data-act="gzoom" data-k="out" aria-label="Allontana">−</button></div></div>`}
+function viewDove(){
+  return `${head('Dove siamo','Il team sulla mappa','Ognuno scrive la sua città e compare sul globo.')}
+    <section>${globeHtml()}</section>
     <section><div class="sec-head"><h2>Chi dove</h2><span class="note">Trascina il globo per girarlo</span></div>
       <div class="panel" id="citylist"></div>
       <details class="addbox" style="margin-top:16px"><summary class="btn ghost">Aggiungi posizione da coprire</summary>
@@ -1568,10 +1574,14 @@ function startGlobe(){const wrap=$('globe'),cv=$('globe-c');if(!wrap||!cv||cv.da
   const size=()=>{dpr=Math.min(2,window.devicePixelRatio||1);w=wrap.clientWidth;h=wrap.clientHeight;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);globeTarget(w,h);if(!G.R)G.R=G.tR};
   size();window.addEventListener('resize',size);
   loadMesh('110m').then(()=>{const m=$('globe-msg');if(m)m.remove()}).catch(()=>{const m=$('globe-msg');if(m)m.textContent='Non riesco a caricare la mappa del mondo, si vedono solo le città.'});if(S.globeMode!=='mondo')loadMesh('50m').catch(()=>{});
-  wrap.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;G.mouse=rel(e);G.drag={x:e.clientX,y:e.clientY,lon:G.lon,lat:G.lat};G.spin=false;wrap.setPointerCapture(e.pointerId)});
+  const PT=new Map();let pinch=null;const pd=()=>{const [a,b]=[...PT.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+  G.zoom=f=>{G.tR=Math.max(Math.min(w,h)*0.3,Math.min(Math.max(w,h)*4,G.tR*f))};
+  wrap.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PT.size===2){pinch={d:pd(),R:G.tR};G.drag=null;return}G.mouse=rel(e);G.drag={x:e.clientX,y:e.clientY,lon:G.lon,lat:G.lat};G.spin=false;wrap.setPointerCapture(e.pointerId)});
+  wrap.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&PT.size===2){G.tR=Math.max(Math.min(w,h)*0.3,Math.min(Math.max(w,h)*4,pinch.R*pd()/pinch.d))}});
+  const pend=e=>{PT.delete(e.pointerId);if(PT.size<2)pinch=null};wrap.addEventListener('pointerup',pend);wrap.addEventListener('pointercancel',pend);
   const rel=e=>{const b=wrap.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top}};
   wrap.addEventListener('pointerleave',()=>{G.mouse=null});
-  wrap.addEventListener('pointermove',e=>{G.mouse=rel(e);if(!G.drag)return;const f=57/G.R;G.lon=G.drag.lon-(e.clientX-G.drag.x)*f;G.lat=Math.max(-80,Math.min(80,G.drag.lat+(e.clientY-G.drag.y)*f));G.tLon=G.lon;G.tLat=G.lat});
+  wrap.addEventListener('pointermove',e=>{G.mouse=rel(e);if(!G.drag||pinch)return;const f=57/G.R;G.lon=G.drag.lon-(e.clientX-G.drag.x)*f;G.lat=Math.max(-80,Math.min(80,G.drag.lat+(e.clientY-G.drag.y)*f));G.tLon=G.lon;G.tLat=G.lat});
   const up=()=>{G.drag=null};wrap.addEventListener('pointerup',up);wrap.addEventListener('pointercancel',up);
   wrap.addEventListener('wheel',e=>{e.preventDefault();G.tR=Math.max(Math.min(w,h)*0.3,Math.min(Math.max(w,h)*4,G.tR*(e.deltaY>0?0.9:1.1)))},{passive:false});
   const frame=t=>{if(!document.body.contains(cv)){window.removeEventListener('resize',size);G.raf=0;return}
@@ -2335,6 +2345,7 @@ document.addEventListener('click',e=>{
   if(act==='soplat'){S.soPlat=b.dataset.k;fill();return}
   if(act==='mkscale'){S.mkScale=b.dataset.k;S.gedit=null;document.querySelectorAll('[data-act=mkscale]').forEach(x=>x.classList.toggle('on',x.dataset.k===S.mkScale));fill();return}
   if(act==='mktpl'){const csv='﻿data;'+MKDEF.join(';')+'\n'+ymd(new Date())+';'+MKDEF.map(()=>'').join(';')+'\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='nokap-dati-marketing.csv';document.body.appendChild(a);a.click();a.remove();return}
+  if(act==='gzoom'){if(G.zoom)G.zoom(b.dataset.k==='in'?1.35:1/1.35);G.spin=false;return}
   if(act==='gmode'){S.globeMode=b.dataset.k;G.spin=S.globeMode==='mondo';const wrap=$('globe');if(wrap){globeTarget(wrap.clientWidth,wrap.clientHeight);if(S.globeMode==='mondo'){G.tLat=25}}document.querySelectorAll('[data-act=gmode]').forEach(x=>x.classList.toggle('on',x.dataset.k===S.globeMode));return}
   if(act==='delpend'){conf('pd:'+id,()=>S.db.collection('pending').doc(id).delete());return}
   if(act==='editcity'){S.editingCity=id;fill();return}
