@@ -849,6 +849,7 @@ function makeGrain(){
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawBg,200)});
 
 /* ---------- menu ---------- */
+let MENU_G=[['Lavoro',['attivita','scadenze','decisioni','eventi']],['Comunicazione',['marketing','testi','collab']],['Prodotto',['prodotti','fornitori','budget']],['Materiali',['file','moodboard','link','brand']],['Team',['dove','team']]];
 function buildMenu(){
   const r=route(),T=S.tasks,inRev=S.drafts.filter(d=>d.status==='revisione').length;
   const it=(h,l,extra)=>allowed(h)?`<li><a href="#${h}" class="${r===h?'on':''}">${l}${extra?`<small>${extra}</small>`:''}</a></li>`:'';
@@ -864,8 +865,8 @@ function buildMenu(){
     budget:(()=>{const n=S.money.filter(m=>m.type==='uscita'&&m.status==='Da rimborsare').length;return n?n+' da rimborsare':''})()};
   const L={attivita:'Attività',scadenze:'Scadenze',decisioni:'Decisioni',eventi:'Eventi',marketing:'Marketing',testi:'Testi & editoria',collab:'Partnership',prodotti:'Prodotti',fornitori:'Fornitori',budget:'Budget',file:'Carica file',moodboard:'Moodboard',link:'Link utili',brand:'Brand kit',dove:'Dove siamo',team:'Team e accessi'};
   const sub=(h,l,x)=>`<li><a href="#${h}" class="${r===h?'on':''}">${l}${x?`<small>${esc(x)}</small>`:''}</a></li>`;
-  const G=[['Lavoro',['attivita','scadenze','decisioni','eventi']],['Comunicazione',['marketing','testi','collab']],['Prodotto',['prodotti','fornitori','budget']],['Materiali',['file','moodboard','link','brand']],['Team',['dove','team']]];
-  const grp=([name,keys])=>{const K=keys.filter(k=>k==='team'?S.isAdmin&&!S.preview:allowed(k));const areas=name==='Team'&&allowed('home');if(!K.length&&!areas)return '';
+  const G=MENU_G;
+  const grp=([name,keys])=>{const K=keys.filter(k=>k==='team'?S.isAdmin&&!S.preview:allowed(k));const areas=keys.includes('dove')&&allowed('home');if(!K.length&&!areas)return '';
     const here=K.some(k=>r===k||(k==='marketing'&&r.startsWith('marketing-')))||(areas&&r.startsWith('area-'));const cnt=K.filter(k=>X[k]).length;
     const inner=K.map(k=>sub(k,L[k],X[k])+(k==='marketing'?`<li><ul class="sub2">${SOCIALS.map(c=>sub('marketing-'+c.id,esc(c.name),'')).join('')}</ul></li>`:'')).join('')+
       (areas?`<li class="grp2">Aree</li><li><ul class="sub2">${AREAS.map(a=>sub('area-'+a.id,esc(a.name),'')).join('')}</ul></li>`:'');
