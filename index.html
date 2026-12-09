@@ -107,6 +107,8 @@ h2{margin:0;font-size:15px;font-weight:700}
 [hidden]{display:none!important}
 .qrows{display:flex;flex-direction:column;gap:6px}.qrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .qchart{background:rgba(255,255,255,.3);border:1px solid var(--line);padding:14px 16px;margin-top:12px}.qchart svg{width:100%;height:auto;display:block}
+.qchart svg.hov .qline{opacity:.25}.qchart svg.hov .qline.on{opacity:1}.qline{transition:opacity .15s}
+.qtip{position:fixed;z-index:1200;max-width:300px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.12);padding:10px 12px;font-size:12.5px;line-height:1.45;pointer-events:none}.qtip b{font-size:13.5px}.qtip small{color:#6C6967}.qtip table{border-collapse:collapse;margin:6px 0 4px;width:100%}.qtip td{padding:1px 0}.qtip td.n{text-align:right}
 .qleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;margin-top:8px}.qleg i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle}
 .qbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.qbar .lbl{font-size:12px;color:var(--mute);margin-right:2px}
 .qlist{display:flex;flex-direction:column;gap:8px;margin-top:14px}
@@ -890,6 +892,17 @@ function applyShut(){let st={};try{st=JSON.parse(localStorage.getItem('nk-shut')
 document.addEventListener('click',e=>{const h=e.target.closest('main section>.sec-head h2');if(!h||e.target.closest('a,button'))return;const sec=h.closest('section'),k=secKey(sec);sec.classList.toggle('shut');let st={};try{st=JSON.parse(localStorage.getItem('nk-shut')||'{}')}catch(x){}if(sec.classList.contains('shut'))st[k]=1;else delete st[k];try{localStorage.setItem('nk-shut',JSON.stringify(st))}catch(x){}});
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.closest||!d.closest('.overlay .mgrp')||matchMedia('(min-width:761px)').matches)return;if(d.open){S.menuOpen=d.dataset.g;document.querySelectorAll('.overlay .mgrp details[open]').forEach(x=>{if(x!==d)x.open=false})}else if(S.menuOpen===d.dataset.g)S.menuOpen=null},true);
 function setMenu(open){$('overlay').classList.toggle('open',open);$('menubtn').setAttribute('aria-expanded',String(open));$('menubtn').lastChild.textContent=open?'Chiudi':'Menu';if(open)buildMenu()}
+function qTipHtml(id){const q=allQuotes().find(x=>x.id===id);if(!q)return '';const s=S.suppliers.find(x=>x.id===q.supId)||{},cur=CUR[q.cur]||q.cur||'';
+  const R=[...q.prices].sort((a,b)=>a.q-b.q),rows=R.map(r=>`<tr><td>${r.q} pz</td><td class="n">${cur}${r.p.toFixed(2)}</td><td class="n"><small>${r.s?'+ sped. '+cur+r.s:''}</small></td></tr>`).join('');
+  const info=[["Stato",q.status||'Attivo'],["Minimo",q.moq?q.moq+' pz':''],["Campione",q.sample!=null?cur+q.sample:''],["Tempi",q.lead],["Cert.",q.cert],["Email",s.email],["Referente",s.contact],["Note",q.note]].filter(([,v])=>v);
+  return `<b>${esc(q.sup)}</b><br><small>${[q.variant,qCountry(q),s.city].filter(Boolean).map(esc).join(' · ')}</small><table>${rows}</table>${info.map(([k,v])=>`<div><small>${k}</small> ${esc(v)}</div>`).join('')}`}
+function qTip(e){const g=e.target.closest&&e.target.closest('.qchart .qline');let t=$('qtip');const svg=document.querySelector('.qchart svg');
+  if(!g){if(t)t.hidden=true;if(svg){svg.classList.remove('hov');svg.querySelectorAll('.qline.on').forEach(x=>x.classList.remove('on'))}return}
+  if(!t){t=document.createElement('div');t.id='qtip';t.className='qtip';document.body.appendChild(t)}
+  if(t.dataset.q!==g.dataset.qh){t.dataset.q=g.dataset.qh;t.innerHTML=qTipHtml(g.dataset.qh)}t.hidden=false;
+  svg.classList.add('hov');svg.querySelectorAll('.qline').forEach(x=>x.classList.toggle('on',x===g));
+  const W=t.offsetWidth,H=t.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+W>innerWidth-8)x=e.clientX-W-14;if(y+H>innerHeight-8)y=Math.max(8,e.clientY-H-14);t.style.left=Math.max(8,x)+'px';t.style.top=y+'px'}
+document.addEventListener('mousemove',qTip);document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')qTip(e)});
 $('menubtn').addEventListener('click',()=>setMenu(!$('overlay').classList.contains('open')));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 $('overlay').addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
@@ -1099,8 +1112,7 @@ function viewSuppliers(){
         <label class="full" for="sp-note">Note<input id="sp-note" maxlength="300" placeholder="Minimi d'ordine, tempi, cosa fanno bene"></label>
         <button class="btn" type="submit" id="sp-btn">Salva fornitore</button><button class="linkish" data-act="spcancel" type="button">Annulla</button>
       </form></details>
-      <div class="filters" id="supfilters"></div>
-      <div id="suplist"></div></section>
+</section>
     <section><div class="sec-head"><h2>Preventivi</h2><span class="note">Prezzi per quantità a confronto tra fornitori</span></div>
       <details class="addbox" id="q-add"><summary class="btn ghost">Aggiungi preventivo</summary>
       <form class="form" id="qform">
@@ -1121,6 +1133,9 @@ function viewSuppliers(){
         <label class="full" for="q-note">Note<input id="q-note" maxlength="300" placeholder="Es. DDP Roma, tempi 15–20 gg, pagamento 40/60"></label>
         <button class="btn" type="submit" id="q-btn">Salva preventivo</button></form></details>
       <div id="qwrap"></div></section>
+    <section><div class="sec-head"><h2>Lista fornitori</h2></div>
+      <div class="filters" id="supfilters"></div>
+      <div id="suplist"></div></section>
     <section><div class="sec-head"><h2>Modelli email</h2><span class="note">Segnaposto: {fornitore} {contatto} {titolo} {link} {testo} {firma}</span></div>
       <div id="tplwrap"></div></section>
     <section><div class="sec-head"><h2>Email programmate</h2><span class="note">Partono da nokapmerch@gmail.com · controllo ogni 15 minuti</span></div>
@@ -1767,7 +1782,7 @@ function qChart(Q,mode){const W=720,H=260,P={l:52,r:16,t:14,b:34};const pts=Q.fl
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Confronto preventivi">
     ${yt.map(t=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="rgba(17,17,17,.08)"/><text x="${P.l-8}" y="${(Y(t)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#6C6967">${cur}${t>=1000?Math.round(t):t.toFixed(2)}</text>`).join('')}
     ${xs.map(v=>`<text x="${X(v).toFixed(1)}" y="${H-12}" text-anchor="middle" font-size="11" fill="#6C6967">${v} pz</text>`).join('')}
-    ${Q.map((q,i)=>{const c=QCOL[i%QCOL.length],R=[...q.prices].sort((a,b)=>a.q-b.q);return `<path d="${R.map((r,j)=>(j?'L':'M')+X(r.q).toFixed(1)+' '+Y(qVal(q,r,mode)).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2"/>${R.map(r=>`<circle cx="${X(r.q).toFixed(1)}" cy="${Y(qVal(q,r,mode)).toFixed(1)}" r="3.5" fill="${c}"><title>${esc(q.sup)}${q.variant?' · '+esc(q.variant):''}: ${r.q} pz = ${cur}${qVal(q,r,mode).toFixed(2)}</title></circle>`).join('')}`}).join('')}
+    ${Q.map((q,i)=>{const c=QCOL[i%QCOL.length],R=[...q.prices].sort((a,b)=>a.q-b.q);const d=R.map((r,j)=>(j?'L':'M')+X(r.q).toFixed(1)+' '+Y(qVal(q,r,mode)).toFixed(1)).join(' ');return `<g class="qline" data-qh="${esc(q.id)}"><path d="${d}" fill="none" stroke="${c}" stroke-width="2"/>${R.map(r=>`<circle cx="${X(r.q).toFixed(1)}" cy="${Y(qVal(q,r,mode)).toFixed(1)}" r="3.5" fill="${c}"/>`).join('')}<path d="${d}" fill="none" stroke="transparent" stroke-width="16" stroke-linecap="round" style="pointer-events:stroke;cursor:pointer"/></g>`}).join('')}
   </svg>`}
 const QSTATI=['Attivo','In attesa','Scartato'];
 function qCountry(q){return q.country||(q.region==='Estero'?'Estero':q.region?'Italia':'')}
